@@ -21,4 +21,4 @@
 
 ## 狀態
 
-V2 依規格書重新製作中。本 repo 的 `index.html` 為目前可玩版本，V2 完成後更新推送。正式上架 CrazyGames 前需整合 SDK（存檔 Data、廣告、語系），目前存檔為 localStorage、Collect ×2 為標示清楚的模擬。
+V2 已依規格書重新製作完成並推送至本 repo，GitHub Pages 試玩：https://yisotsao.github.io/starlight-park-restoration/ 。正式上架 CrazyGames 前需整合 SDK（存檔 Data、廣告、語系），目前存檔為 localStorage（版本化＋舊版遷移＋失敗提示）、Collect ×2 為標示清楚的模擬。

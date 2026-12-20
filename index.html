@@ -195,7 +195,7 @@
     padding: 20px 20px 18px; animation: cardUp .45s cubic-bezier(.2,1.4,.4,1) both;
     max-height: 86dvh; overflow-y: auto;
   }
-  @keyframes cardUp { from { transform: translateY(42px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes cardUp { from { transform: translateY(26px); } to { transform: translateY(0); } }
   .card h2 { margin: 0 0 10px; font-size: 23px; color: #7a3b5e; text-align: center; line-height: 1.25; }
   .card p { margin: 0 0 12px; font-size: 15.5px; line-height: 1.65; color: #6a4a3a; font-weight: 600; }
   .card .sign { text-align: right; font-weight: 800; color: #b07a94; }
@@ -416,11 +416,12 @@
   /* ---------- desktop landscape: left task / center model / right tools ---------- */
   @media (min-width: 760px) and (min-aspect-ratio: 1/1) {
     #stage { width: 100vw; }
-    #hud { right: auto; width: 360px; }
-    #topBar { flex-wrap: wrap; }
-    #rideDock { left: auto; right: 12px; width: 318px; bottom: 12px; }
+    #hud { left: 0; right: 0; width: auto; }
+    #topBar { flex-wrap: nowrap; }
+    #stageCard { width: 370px; }
+    #rideDock { left: auto; right: 12px; width: 330px; bottom: 12px; }
     #tools { grid-template-columns: repeat(3, 1fr); }
-    #hubDock { left: 50%; right: auto; transform: translateX(-50%); width: min(700px, 92vw); }
+    #hubDock { left: 12px; right: auto; transform: none; width: min(410px, 36vw); }
     #catBubble { bottom: 24px; left: 14px; }
     #hint { align-self: flex-start; text-align: left; }
     #dialogue { padding: 16px; align-items: flex-start; }
@@ -693,7 +694,7 @@ var RIDE_DEFS = [
       { id: "sign",     en: "Fallen sign", zh: "掉落的招牌", pos: [0, 3.75, 2.1],
         clueEn: "The roof gable is bare where the sign should hang.", clueZh: "屋頂山牆上空空的，招牌不見了。" } ],
     faultHintEn: "Trigger the scares as the cart passes!", faultHintZh: "車廂經過時觸發驚嚇機關！" },
-  { id: "swings",   ico: "🎢", nameEn: "Swing Ride",    nameZh: "旋轉飛椅", cost: 560, reward: 800, rate: 12, camY: 2.9,  labelH: 4.3,
+  { id: "swings",   ico: "🎪", nameEn: "Swing Ride",    nameZh: "旋轉飛椅", cost: 560, reward: 800, rate: 12, camY: 2.9,  labelH: 4.3,
     plot: [0, 7.4], scale: 0.6, targetSec: 330,
     mechEn: "Replace the chains, balance the seats, calibrate the spin speed and keep the tilt in the safe zone.",
     mechZh: "更換吊鏈、配平座椅、校正轉速，試車時保持傾角與速度在安全區間。",
@@ -4831,12 +4832,14 @@ function showLetter() {
     "等每座設施都重新轉動的那天，替我舉辦星光祭典吧。");
   el.letterSign.textContent = T("— Grandpa", "—— 爺爺");
   el.letterStart.textContent = T("Open the Park", "開園 Open the Park");
+  el.hubDock.style.display = "none";
   el.letterOverlay.className = "overlay on"; el.letterOverlay.id = "letterOverlay";
 }
 el.letterStart.addEventListener("click", function () {
   audioInit(); sfxChime();
   G.storySeen = true;
   persist();
+  el.hubDock.style.display = "";
   el.letterOverlay.className = "overlay"; el.letterOverlay.id = "letterOverlay";
   showDialogue([
     ["cat", "Meow! I'm Star. Tap the carousel icon, then Start — diagnosis first!", "喵！我是星星。點旋轉木馬圖示再按開始——先診斷故障！"]
@@ -5516,12 +5519,6 @@ window.addEventListener("keydown", function (e) {
   else if (k === "h") { audioInit(); enterHub(); }
   else if (k === "f") { audioInit(); startFestival(); }
   else if (k === "g") { audioInit(); addCoins(500, true); refreshTopBar(); }
-  else if (k === "v" && G.mode === "ride" && chapter.stage === "repair") {
-    // debug: snap all parts through the real path so the calibration mech appears
-    chapter.ride.parts.forEach(function (part) {
-      if (!part.done) { part.rotStep = part.rotTarget; snapPart(part); }
-    });
-  }
   else if (k === "r" && selectedPart && selectedPart.needsRotate && !selectedPart.done) {
     selectedPart.rotStep = (selectedPart.rotStep + 1) % 4;
     applyPartRotation(selectedPart);
