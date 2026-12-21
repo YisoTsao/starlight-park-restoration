@@ -12,6 +12,7 @@
 #stage[data-mode="ride"] #nightShiftBtn, #stage[data-mode="festival"] #nightShiftBtn { display: none; }
 
 #nightUI {
+  overflow: hidden;
   --ns-navy: #11293c; --ns-brass: #eab85e; --ns-cyan: #36dac4; --ns-orange: #f49146; --ns-ivory: #fff1d6;
   position: absolute; inset: 0; z-index: 20; pointer-events: none; display: none;
   font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
@@ -40,7 +41,8 @@
   padding: calc(8px + env(safe-area-inset-top, 0px)) 8px 6px; pointer-events: none;
   background: linear-gradient(180deg, rgba(17, 41, 60, .75), rgba(17, 41, 60, 0));
 }
-.nsSpacer { flex: 1; }
+.nsSpacer { flex: 1; min-width: 0; }
+.nsTop > * { flex-shrink: 0; }
 .nsPill {
   pointer-events: auto; height: 48px; display: flex; align-items: center; gap: 5px; padding: 0 10px;
   border-radius: 14px; background: rgba(17, 41, 60, .9); border: 2px solid rgba(234, 184, 94, .5);
@@ -83,6 +85,9 @@
 #nsLines.on { display: block; }
 #nsLines .nsDrag { stroke: #36dac4; stroke-width: 4; stroke-dasharray: 10 8; stroke-linecap: round; }
 
+.nsCtl { position: absolute; right: 8px; bottom: calc(62px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.nsCtl .nsBtn { pointer-events: auto; }
+
 /* ---- 兩班預測 ---- */
 .nsForecast {
   position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
@@ -99,9 +104,9 @@
   position: absolute; left: 0; right: 0; bottom: 0; max-height: 72%; overflow-y: auto; pointer-events: auto;
   background: rgba(17, 41, 60, .97); border-top: 2px solid var(--ns-brass); border-radius: 18px 18px 0 0;
   padding: 8px 14px calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateY(105%);
-  transition: transform .22s ease-out; z-index: 3;
+  transition: transform .22s ease-out, visibility 0s linear .22s; z-index: 3; visibility: hidden;
 }
-.nsSheet.on { transform: translateY(0); }
+.nsSheet.on { transform: translateY(0); visibility: visible; transition: transform .22s ease-out; }
 .nsSheetHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
 .nsSheetTitle { font-size: 19px; font-weight: 900; color: var(--ns-brass); }
 .nsRow { margin: 6px 0; font-size: 15px; line-height: 1.45; }
@@ -203,6 +208,13 @@
 .nsToast.out { opacity: 0; }
 
 /* ---- 窄螢幕 ---- */
+@media (max-width: 560px) {
+  .nsTop { gap: 4px; padding-left: 6px; padding-right: 6px; }
+  .nsPill { padding: 0 7px; gap: 3px; }
+  .nsPill .lbl { display: none; }
+  .nsPower i { width: 7px; height: 18px; }
+  #nightUI .nsTop .nsIcon { padding: 0 6px; font-size: 16px; }
+}
 @media (max-width: 400px) {
   .nsPill { padding: 0 7px; font-size: 16px; }
   .nsPill .lbl { display: none; }
@@ -214,8 +226,10 @@
   .nsTop { padding-top: calc(4px + env(safe-area-inset-top, 0px)); }
   .nsSheet { left: auto; top: 0; width: min(60%, 380px); max-height: none; border-radius: 18px 0 0 18px; border-top: 0; border-left: 2px solid var(--ns-brass); transform: translateX(105%); }
   .nsSheet.on { transform: translateX(0); }
+  .nsSheet { transition: transform .22s ease-out, visibility 0s linear .22s; }
   .nsForecast { grid-template-columns: repeat(3, auto); justify-content: start; gap: 14px; padding: 3px 10px; }
   .nsForecast .fc { flex-direction: row; gap: 6px; }
+  .nsCtl { flex-direction: row; bottom: calc(34px + env(safe-area-inset-bottom, 0px)); }
   .nsCard { max-height: 100%; padding: 10px 14px; }
   .nsCard h2 { font-size: 19px; }
   .nsLinkage { gap: 6px; }

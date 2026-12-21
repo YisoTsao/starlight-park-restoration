@@ -96,8 +96,11 @@
     ui.menuBtn.setAttribute("aria-label", "選單");
     top.appendChild(ui.clock); top.appendChild(ui.power); top.appendChild(ui.tickets);
     var sp = h("div", "nsSpacer"); top.appendChild(sp);
-    top.appendChild(ui.skipBtn); top.appendChild(ui.speedBtn); top.appendChild(ui.pauseBtn); top.appendChild(ui.menuBtn);
+    top.appendChild(ui.pauseBtn); top.appendChild(ui.menuBtn);
     root.appendChild(top);
+    var ctl = h("div", "nsCtl");
+    ctl.appendChild(ui.speedBtn); ctl.appendChild(ui.skipBtn);
+    root.appendChild(ctl);
 
     ui.chips = {};
     ["entrance"].concat(Sim.STATIONS).forEach(function (id) {
@@ -290,6 +293,7 @@
 
   function skipAhead() {
     if (!S || S.pending || ended) return;
+    closeSheet();
     var stops = [Sim.END_T];
     Sim.EVENTS.concat(Sim.SOFT_EVENTS).forEach(function (e) { if (e.t > S.t) stops.push(e.t); });
     Sim.BATCHES.forEach(function (b) { if (b.t > S.t) stops.push(b.t); });
@@ -297,6 +301,8 @@
     var guard = 0;
     while (S.t < target && guard++ < 300) { if (!stepOnce()) break; }
     toast("跳到 " + fmt(S.t));
+    // 停在事件時刻時，立刻跳出該事件（不用等下一個畫格）
+    if (!S.pending && !ui.modal.classList.contains("on")) stepOnce();
   }
 
   function togglePause() {
