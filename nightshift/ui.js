@@ -189,6 +189,7 @@
     if (!ui.root) buildDom();
     api.G.mode = "night";
     api.G.nightTarget = 0.45;
+    if (api.lite) { ui.root.classList.add("on"); showStartMenu(); return; }
     api.envHub.visible = true;
     api.hubVisitors.forEach(function (v) { v.g.visible = false; });
     api.riders.forEach(function (r) { r.g.visible = false; });
@@ -213,6 +214,7 @@
     S = null;
     api.G.mode = "hub";
     api.enterHub();
+    if (api.lite) setTimeout(enterNight, 0);
   }
 
   function startNight(state, label) {
@@ -224,7 +226,7 @@
     SOFT_SKIP_BEFORE(S.t);
     clock = Clock.create();
     figOf = {}; figs.forEach(function (f) { f.gid = null; f.g.visible = false; });
-    api.RIDES.forEach(function (ride, i) {
+    if (!api.lite) api.RIDES.forEach(function (ride, i) {
       if (i > 2) return;
       api.setRusty(ride, i === 2 && !S.st.ferris.open ? 0.55 : 0);
       ride.dirt.forEach(function (d) { d.health = 0; d.mesh.visible = false; });
@@ -253,7 +255,7 @@
     for (var i = 0; i < n; i++) {
       if (!stepOnce()) break;
     }
-    updateScene(dt, t);
+    if (!api.lite) updateScene(dt, t);
     positionChips();
   }
 
@@ -377,6 +379,13 @@
 
   function positionChips() {
     if (!S || !ui.root.classList.contains("on")) return;
+    if (api.lite) {
+      Object.keys(ui.chips).forEach(function (id) {
+        var p = api.chipPos(id);
+        ui.chips[id].style.transform = "translate(" + Math.round(p.x) + "px," + Math.round(p.y) + "px) translate(-50%,-100%)";
+      });
+      return;
+    }
     var camFwd = new THREE.Vector3();
     api.camera.getWorldDirection(camFwd);
     Object.keys(ui.chips).forEach(function (id) {
@@ -749,7 +758,7 @@
         var r = Sim.apply(S, { type: "repair", station: stId, module: k, solution: solution });
         if (!r.ok) { toast(r.error); return; }
         api.sfx.chime();
-        if (stId === "ferris") api.setRusty(api.RIDES[2], 0);
+        if (stId === "ferris" && !api.lite) api.setRusty(api.RIDES[2], 0);
         closeModal(); save(); refreshAll();
         toast(name(stId) + "裝上" + m.name);
       }));
@@ -981,7 +990,7 @@
       figs.push({ g: g, gid: null, arms: g.userData.arms, ph: Math.random() * 6 });
     }
   }
-  var CENTER = new THREE.Vector3(0, 0, 1.6);
+  var CENTER = api.lite ? null : new THREE.Vector3(0, 0, 1.6);
   function plotPos(id) {
     if (id === "entrance") return new THREE.Vector3(0, 0.1, 12.0);
     var d = api.RIDE_DEFS[RIDE_IDX[id]];
@@ -1072,6 +1081,7 @@
   /* 點 3D 設施 */
   function tap(raycaster) {
     if (!S || ended) return;
+    if (api.lite) return;
     var hits = raycaster.intersectObjects(api.hubHits, false);
     if (!hits.length) return;
     var idx = hits[0].object.userData.rideIdx;

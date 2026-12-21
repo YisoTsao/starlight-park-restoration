@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<title>夜班原型・平面測試頁</title>
+<!-- 不需要 WebGL 的平面測試頁：同一套模擬與夜班介面，用來在任何裝置上快速測規則。 -->
+<link rel="stylesheet" href="night.css" />
+<style>
+  html, body { height: 100%; margin: 0; background: #0b1c2a; overflow: hidden; }
+  #stage { position: relative; margin: 0 auto; width: min(620px, 100vw); height: 100dvh; overflow: hidden;
+    background: radial-gradient(circle at 50% 30%, #1d3b52, #0b1c2a 70%); }
+  #map { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #map circle.plot { fill: rgba(255, 241, 214, .08); stroke: rgba(234, 184, 94, .5); stroke-width: 2; }
+  #map path { stroke: rgba(255, 241, 214, .14); stroke-width: 26; fill: none; stroke-linecap: round; }
+  #map text { fill: rgba(255, 241, 214, .5); font: 13px system-ui; text-anchor: middle; }
+  #devNote { position: absolute; left: 8px; bottom: 74px; font: 11px system-ui; color: rgba(255, 241, 214, .45); }
+</style>
+</head>
+<body>
+<div id="stage" data-mode="night">
+  <svg id="map" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M50 88 L50 30 M50 52 L22 44 M50 52 L78 42" vector-effect="non-scaling-stroke" />
+    <circle class="plot" cx="50" cy="30" r="7" vector-effect="non-scaling-stroke" />
+    <circle class="plot" cx="22" cy="44" r="6" vector-effect="non-scaling-stroke" />
+    <circle class="plot" cx="78" cy="42" r="7" vector-effect="non-scaling-stroke" />
+    <circle class="plot" cx="50" cy="88" r="4" vector-effect="non-scaling-stroke" />
+  </svg>
+  <div id="devNote">平面測試頁（沒有 3D）</div>
+</div>
+<script src="sim.js"></script>
+<script src="clock.js"></script>
+<script>
+(function () {
+  var stage = document.getElementById("stage");
+  var POS = { carousel: [50, 30], cups: [22, 44], ferris: [78, 42], entrance: [50, 88] };
+  var noop = function () {};
+  window.StarlightPark = { night: {
+    lite: true, hooks: {}, stageEl: stage, G: { mode: "night", nightTarget: 0 },
+    audioInit: noop, enterHub: noop, setZoom: noop,
+    sfx: { pop: noop, chime: noop, coin: noop, buzz: noop, clank: noop, snap: noop, victory: noop, firework: noop },
+    chipPos: function (id) {
+      var p = POS[id], w = stage.clientWidth, h = stage.clientHeight;
+      return { x: p[0] / 100 * w, y: p[1] / 100 * h - 10 };
+    }
+  } };
+})();
+</script>
+<script src="ui.js"></script>
+<script>
+(function () {
+  var api = window.StarlightPark.night, last = performance.now(), t = 0;
+  function loop(now) {
+    var dt = Math.min((now - last) / 1000, 0.05); last = now; t += dt;
+    if (api.hooks.tick) api.hooks.tick(dt, t);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+  var q = new URLSearchParams(location.search);
+  if (!q.has("night")) api.hooks.enter();
+})();
+</script>
+</body>
+</html>
