@@ -45,6 +45,7 @@
   function toast(msg) {
     var t = h("div", "nsToast", msg);
     ui.toasts.appendChild(t);
+    while (ui.toasts.children.length > 3) ui.toasts.removeChild(ui.toasts.firstChild);
     setTimeout(function () { t.classList.add("out"); }, 2600);
     setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 3200);
   }
@@ -337,7 +338,12 @@
     if (st.stopped) return { cls: "stopped", text: "停車中" };
     if (st.status === "running") {
       var left = st.runEnds - S.t;
-      return { cls: "running", text: "運轉 " + left + " 分" + (st.stopAfter ? "・本班後停" : "") };
+      return { cls: "running", text: (left > 0 ? "運轉 " + left + " 分" : "回站中") + (st.stopAfter ? "・本班後停" : "") };
+    }
+    if (id === "ferris" && S.reservation.active) {
+      var kept = 0;
+      S.guests.forEach(function (g) { if (g.reserved && (g.where === "queue" || g.where === "walk")) kept++; });
+      return { cls: "loading", text: "21:45 末班・保留 " + kept + "/" + S.reservation.n };
     }
     if (st.powerWait) return { cls: "power", text: "⚡ 等電" };
     if (st.nextDepart != null && st.queue.length) return { cls: "loading", text: fmt(st.nextDepart) + " 發車" };
@@ -361,7 +367,7 @@
     });
     var e = ui.chips.entrance;
     var up = Sim.upcomingBatch(S);
-    var nextB = Sim.BATCHES.filter(function (b) { return b.t > S.t; })[0];
+    var nextB = Sim.BATCHES.filter(function (b) { return b.t > S.t || (b.t === S.t && S.pending); })[0];
     e.querySelector(".n").textContent = nextB ? "+" + nextB.n : "";
     e.querySelector(".sub").textContent = (S.entranceSign === "auto" ? "自動分配" : "先去" + name(S.entranceSign)) + (nextB ? "・" + fmt(nextB.t) : "");
     e.className = "nsChip entrance" + (up ? " soon" : "");
