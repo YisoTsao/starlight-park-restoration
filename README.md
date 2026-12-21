@@ -14,6 +14,12 @@
 - 每章流程：診斷 → 清潔 → 拆裝修復 → 上漆 → 試車 → 開幕
 - 園區總覽、解鎖經濟、門票收入、每日委託、裝飾、星級結算、存檔
 
+## V3 夜班原型（開發中）
+
+園區頂端按「🎡 夜班」進入《最後一班摩天輪》夜班原型：木馬、咖啡杯、摩天輪三座、5 格電、雙孔票與分流、兩題維修。
+網址加 `?night` 直接開夜班選單、`?night=1940` 直接載入 19:40 測試存檔；`nightshift/dev.html` 是不需要 WebGL 的平面測試頁。
+規則與平衡數值見 [docs/night-shift-prototype.md](docs/night-shift-prototype.md)，自動測試用 `npm test`。
+
 ## 文件
 
 - [docs/Starlight_Park_V2.md](docs/Starlight_Park_V2.md)：V2.0 開發企劃規格書

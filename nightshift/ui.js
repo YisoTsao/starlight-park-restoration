@@ -109,6 +109,7 @@
       c.type = "button";
       c.dataset.st = id;
       c.innerHTML = '<span class="ico">' + ICON[id] + '</span><span class="n"></span><span class="sub"></span>';
+      c.style.visibility = "hidden";
       bindChip(c, id);
       root.appendChild(c);
       ui.chips[id] = c;
@@ -240,6 +241,7 @@
     refreshAll();
     save();
     if (label) toast(label);
+    if (S.t === 0) stepOnce(); // 18:00 的開場說明立刻出現
     checkPending();
   }
   function SOFT_SKIP_BEFORE(t) {
@@ -395,6 +397,7 @@
       Object.keys(ui.chips).forEach(function (id) {
         var p = api.chipPos(id);
         ui.chips[id].style.transform = "translate(" + Math.round(p.x) + "px," + Math.round(p.y) + "px) translate(-50%,-100%)";
+        ui.chips[id].style.visibility = "visible";
       });
       return;
     }
@@ -481,8 +484,8 @@
     var st = S.st[id];
     body.innerHTML = "";
     var ss = stationState(id);
-    var stats = st.stats;
-    var modName = st.module ? Sim.MODULES[id][st.module].name : (st.open ? "原廠設定" : "待修");
+    var stats = st.pendingStats || st.stats;
+    var modName = st.module ? Sim.MODULES[id][st.module].name + (st.pendingStats ? "（下一班生效）" : "") : (st.open ? "原廠設定" : "待修");
     body.appendChild(h("div", "nsRow", '<span class="tag ' + ss.cls + '">' + ss.text + "</span>" +
       '<span class="spec">' + modName + "・" + stats.power + " 電／" + stats.seats + " 席／" + stats.dur + " 分</span>"));
     if (!st.open) {
@@ -649,7 +652,7 @@
     var hintLv = 0;
     var card = modalShell("木馬連動盤", "");
     card.classList.add("repair");
-    var symptom = h("div", "nsSymptom", "花馬在空拍才抬頭。");
+    var symptom = h("div", "nsSymptom", "月馬在空拍才抬頭。");
     card.appendChild(symptom);
     var tools = h("div", "nsRepairTools");
     var undoB = btn("↶ 復原", "nsIcon ghost wide", function () { L.undo(p); render(); });
@@ -764,6 +767,7 @@
       var total = others + m.power;
       var desc = m.power + " 電／" + m.seats + " 席／每輪 " + m.dur + " 分" +
         (stId === "ferris" && k === "pano" ? "，末班可預約 12 席" : "") +
+        (stId === "carousel" ? "<br>20:00 摩天輪修好後還要 2～3 電" : "") +
         "<br>全開用電 " + total + "/" + S.powerTotal + (total > S.powerTotal ? "（會有班次等電）" : "") +
         "<br>下一班：" + (pv.length ? pv.map(function (x) { return fmt(x.t) + " 載 " + x.boarded + "/" + x.seats; }).join("，") : "—");
       row.appendChild(btn("<b>" + m.name + "</b><small>" + desc + "</small>", "choice", function () {
