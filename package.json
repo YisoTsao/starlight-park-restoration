@@ -1,0 +1,10 @@
+{
+  "name": "starlight-park-restoration",
+  "private": true,
+  "version": "3.0.0-proto",
+  "description": "星光樂園修復社 — 夜班原型（V3）",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "balance": "node scripts/balance.js"
+  }
+}

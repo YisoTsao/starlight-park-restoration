@@ -1,0 +1,242 @@
+/* 夜班原型畫面：深海藍 #11293C、舊黃銅 #EAB85E、操作青 #36DAC4、警示橙 #F49146、象牙白 #FFF1D6
+   熱區至少 48 CSS px；直式上下取景、橫式改成側邊面板。 */
+#stage[data-mode="night"] #hud,
+#stage[data-mode="night"] #hubDock,
+#stage[data-mode="night"] #rideDock,
+#stage[data-mode="night"] #hubLabels,
+#stage[data-mode="night"] #catBubble,
+#stage[data-mode="night"] #dialogue,
+#stage[data-mode="night"] #camUI { display: none !important; }
+
+#nightShiftBtn { font-size: 15px; gap: 4px; }
+#stage[data-mode="ride"] #nightShiftBtn, #stage[data-mode="festival"] #nightShiftBtn { display: none; }
+
+#nightUI {
+  overflow: hidden;
+  --ns-navy: #11293c; --ns-brass: #eab85e; --ns-cyan: #36dac4; --ns-orange: #f49146; --ns-ivory: #fff1d6;
+  position: absolute; inset: 0; z-index: 20; pointer-events: none; display: none;
+  font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+  color: var(--ns-ivory);
+}
+#nightUI.on { display: block; }
+#nightUI button { font-family: inherit; }
+#nightUI .nsBtn {
+  pointer-events: auto; min-height: 48px; min-width: 48px; padding: 10px 16px; border-radius: 14px;
+  border: 2px solid rgba(234, 184, 94, .55); background: rgba(17, 41, 60, .92); color: var(--ns-ivory);
+  font-size: 16px; font-weight: 700; cursor: pointer; touch-action: manipulation;
+}
+#nightUI .nsBtn:active { transform: translateY(1px); }
+#nightUI .nsBtn:disabled, #nightUI .nsBtn[aria-disabled="true"] { opacity: .45; cursor: default; }
+#nightUI .nsBtn.primary { background: var(--ns-cyan); color: var(--ns-navy); border-color: var(--ns-cyan); }
+#nightUI .nsBtn.warn { border-color: var(--ns-orange); color: var(--ns-orange); }
+#nightUI .nsBtn.ghost { background: transparent; border-color: rgba(255, 241, 214, .35); }
+#nightUI .nsBtn.on { background: var(--ns-brass); color: var(--ns-navy); border-color: var(--ns-brass); }
+#nightUI .nsIcon { padding: 0 12px; font-size: 18px; }
+#nightUI .nsIcon.wide { padding: 0 14px; font-size: 15px; }
+#nightUI .nsIcon.big { min-width: 56px; min-height: 56px; font-size: 26px; }
+
+/* ---- HUD ---- */
+.nsTop {
+  position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 6px;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 8px 6px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(17, 41, 60, .75), rgba(17, 41, 60, 0));
+}
+.nsSpacer { flex: 1; min-width: 0; }
+.nsTop > * { flex-shrink: 0; }
+.nsPill {
+  pointer-events: auto; height: 48px; display: flex; align-items: center; gap: 5px; padding: 0 10px;
+  border-radius: 14px; background: rgba(17, 41, 60, .9); border: 2px solid rgba(234, 184, 94, .5);
+  font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.nsPill .lbl { font-size: 12px; color: var(--ns-brass); font-weight: 700; }
+.nsClock { color: var(--ns-brass); font-size: 20px; }
+.nsPower i { display: inline-block; width: 9px; height: 20px; border-radius: 3px; background: var(--ns-cyan); box-shadow: 0 0 6px rgba(54, 218, 196, .7); }
+.nsPower i.used { background: rgba(255, 241, 214, .18); box-shadow: none; }
+.nsPower i.bat { background: var(--ns-brass); }
+.nsPower.tap { cursor: pointer; border-color: var(--ns-brass); }
+.nsPower .batHeld { font-size: 16px; margin-left: 2px; }
+#nightUI.paused .nsClock::after { content: " ❚❚"; font-size: 13px; color: var(--ns-orange); }
+
+/* ---- 設施浮牌 ---- */
+.nsChip {
+  position: absolute; left: 0; top: 0; pointer-events: auto; min-width: 56px; min-height: 52px;
+  display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; align-items: center; column-gap: 4px;
+  padding: 5px 10px; border-radius: 14px; border: 2px solid rgba(54, 218, 196, .55);
+  background: rgba(17, 41, 60, .9); color: var(--ns-ivory); cursor: grab; touch-action: none;
+  transition: border-color .2s, box-shadow .2s; will-change: transform;
+}
+.nsChip .ico { font-size: 22px; grid-row: 1 / span 2; }
+.nsChip .n { font-size: 20px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+.nsChip .sub { font-size: 11px; opacity: .85; white-space: nowrap; }
+.nsChip.running { border-color: var(--ns-cyan); }
+.nsChip.loading { border-color: var(--ns-brass); }
+.nsChip.power { border-color: var(--ns-orange); }
+.nsChip.broken, .nsChip.stopped { border-color: rgba(255, 241, 214, .3); opacity: .85; }
+.nsChip.amber { border-color: var(--ns-orange); box-shadow: 0 0 0 3px rgba(244, 145, 70, .35); }
+.nsChip.amber .n::after { content: "⌛"; font-size: 13px; margin-left: 2px; }
+.nsChip.signed::after {
+  content: attr(data-sign); position: absolute; left: 50%; bottom: -18px; transform: translateX(-50%);
+  font-size: 11px; color: var(--ns-cyan); white-space: nowrap; text-shadow: 0 1px 2px #000;
+}
+.nsChip.entrance { border-color: rgba(234, 184, 94, .55); }
+.nsChip.entrance.soon { border-color: var(--ns-brass); box-shadow: 0 0 0 3px rgba(234, 184, 94, .3); }
+.nsChip.target { border-color: var(--ns-cyan); box-shadow: 0 0 0 4px rgba(54, 218, 196, .5); }
+#nsLines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; }
+#nsLines.on { display: block; }
+#nsLines .nsDrag { stroke: #36dac4; stroke-width: 4; stroke-dasharray: 10 8; stroke-linecap: round; }
+
+.nsCtl { position: absolute; right: 8px; bottom: calc(62px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.nsCtl .nsBtn { pointer-events: auto; }
+
+/* ---- 兩班預測 ---- */
+.nsForecast {
+  position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); pointer-events: none;
+  background: linear-gradient(0deg, rgba(17, 41, 60, .9), rgba(17, 41, 60, .55));
+  font-size: 12px; line-height: 1.35;
+}
+.nsForecast .fc { display: flex; flex-direction: column; min-width: 0; }
+.nsForecast .fc b { color: var(--ns-brass); font-size: 12px; }
+.nsForecast .fc span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+
+/* ---- 底部面板 ---- */
+.nsSheet {
+  position: absolute; left: 0; right: 0; bottom: 0; max-height: 72%; overflow-y: auto; pointer-events: auto;
+  background: rgba(17, 41, 60, .97); border-top: 2px solid var(--ns-brass); border-radius: 18px 18px 0 0;
+  padding: 8px 14px calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateY(105%);
+  transition: transform .22s ease-out, visibility 0s linear .22s; z-index: 3; visibility: hidden;
+}
+.nsSheet.on { transform: translateY(0); visibility: visible; transition: transform .22s ease-out; }
+.nsSheetHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.nsSheetTitle { font-size: 19px; font-weight: 900; color: var(--ns-brass); }
+.nsRow { margin: 6px 0; font-size: 15px; line-height: 1.45; }
+.nsRow b { color: var(--ns-brass); }
+.nsRow .tag { display: inline-block; padding: 2px 8px; border-radius: 8px; background: rgba(54, 218, 196, .18); color: var(--ns-cyan); font-weight: 800; margin-right: 6px; }
+.nsRow .tag.power, .nsRow .tag.stopped { background: rgba(244, 145, 70, .18); color: var(--ns-orange); }
+.nsRow .spec { font-size: 13px; opacity: .85; }
+.nsLabel { margin: 12px 0 6px; font-size: 13px; color: var(--ns-brass); font-weight: 700; }
+.nsNote { font-size: 13px; opacity: .8; margin: 6px 0; }
+.nsQueue { background: rgba(255, 241, 214, .06); border-radius: 12px; padding: 8px 10px; }
+.nsQueue .qh { font-weight: 800; margin-bottom: 4px; display: flex; justify-content: space-between; gap: 8px; }
+.nsQueue .qr { display: flex; justify-content: space-between; font-size: 14px; padding: 2px 0; }
+.amberTxt { color: var(--ns-orange); font-size: 13px; }
+.nsBtnRow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.nsBtnRow .nsBtn { flex: 1 1 auto; }
+.nsBtnCol { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.nsSeg { display: flex; gap: 6px; flex-wrap: wrap; }
+.nsSeg .nsBtn { flex: 1 1 0; padding: 8px 6px; }
+.nsSplitCtl { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 10px 0 4px; }
+.nsSplitVal { font-size: 30px; font-weight: 900; min-width: 90px; text-align: center; color: var(--ns-cyan); }
+.nsSlider { width: 100%; height: 48px; pointer-events: auto; accent-color: #36dac4; }
+.nsPreview {
+  margin: 6px 0; padding: 10px 12px; border-radius: 12px; border: 2px dashed var(--ns-cyan);
+  font-size: 15px; font-weight: 800; color: var(--ns-cyan); text-align: center; line-height: 1.4;
+}
+
+/* ---- 決定卡（全園停表） ---- */
+.nsModal {
+  position: absolute; inset: 0; display: none; align-items: center; justify-content: center; pointer-events: auto;
+  background: rgba(8, 20, 30, .55); padding: calc(10px + env(safe-area-inset-top, 0px)) 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  z-index: 5;
+}
+.nsModal.on { display: flex; }
+.nsCard {
+  width: min(560px, 100%); max-height: 100%; overflow-y: auto; background: var(--ns-navy); border: 2px solid var(--ns-brass);
+  border-radius: 20px; padding: 16px; box-shadow: 0 12px 40px rgba(0, 0, 0, .45);
+}
+.nsCard h2 { margin: 0 0 6px; font-size: 22px; color: var(--ns-brass); }
+.nsSub { margin: 4px 0 10px; font-size: 15px; line-height: 1.5; opacity: .92; }
+.nsFine { font-size: 12px; opacity: .6; margin: 10px 0 0; }
+.nsTips p { margin: 8px 0; font-size: 15px; line-height: 1.5; }
+.nsTips b { color: var(--ns-cyan); }
+.nsIssues { margin: 6px 0 4px 18px; padding: 0; color: var(--ns-orange); font-size: 15px; line-height: 1.5; }
+.nsChoice { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+#nightUI .nsBtn.choice { text-align: left; display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; min-height: 96px; }
+#nightUI .nsBtn.choice b { font-size: 18px; color: var(--ns-brass); }
+#nightUI .nsBtn.choice small { font-size: 13px; font-weight: 500; line-height: 1.45; opacity: .9; }
+#nightUI .nsBtn.choice .big { font-size: 30px; }
+#nightUI .nsBtn.choice.locked { opacity: .5; }
+.nsCard.start h2 { font-size: 24px; }
+
+/* ---- 維修特寫 ---- */
+.nsCard.repair { width: min(560px, 100%); }
+.nsSymptom { font-size: 15px; padding: 6px 10px; background: rgba(244, 145, 70, .15); border-left: 4px solid var(--ns-orange); border-radius: 6px; }
+.nsRepairTools { display: flex; justify-content: flex-end; gap: 8px; margin: 8px 0; }
+.nsHint { min-height: 22px; font-size: 15px; color: var(--ns-cyan); margin: 8px 2px; }
+.nsLinkage { display: flex; flex-direction: column; gap: 10px; }
+.nsLinkage .plate { display: grid; grid-template-columns: 64px 52px 1fr 52px; align-items: center; gap: 6px; padding: 6px; border-radius: 12px; background: rgba(255, 241, 214, .05); border: 2px solid transparent; }
+.nsLinkage .plate.preview { border-color: var(--ns-cyan); background: rgba(54, 218, 196, .12); }
+.nsLinkage .plate.linked { border-left-color: var(--ns-brass); }
+.nsLinkage .horse { display: flex; flex-direction: column; align-items: center; font-size: 24px; }
+.nsLinkage .horse span { font-size: 12px; }
+.nsLinkage .track { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.nsLinkage .cell { height: 40px; border-radius: 8px; border: 2px solid rgba(255, 241, 214, .2); display: flex; align-items: center; justify-content: center; font-size: 13px; opacity: .55; }
+.nsLinkage .cell.goal { border-style: dashed; border-color: var(--ns-brass); opacity: .9; }
+.nsLinkage .cell.cur { background: var(--ns-cyan); color: var(--ns-navy); opacity: 1; font-weight: 900; }
+.nsLinkage .cell.cur.goal { background: #7be39b; }
+.nsLinkage.spin .cell.cur { animation: nsBob .3s ease-in-out 3; }
+@keyframes nsBob { 50% { transform: translateY(-6px); } }
+#nightUI .nsBtn.pulse { animation: nsPulse 1s ease-in-out infinite; border-color: var(--ns-cyan); }
+@keyframes nsPulse { 50% { box-shadow: 0 0 0 6px rgba(54, 218, 196, .45); } }
+.nsWheel { position: relative; width: min(300px, 78vw); aspect-ratio: 1; margin: 4px auto; border-radius: 50%; border: 6px solid rgba(234, 184, 94, .55); }
+.nsWheel .hub { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--ns-brass); }
+.nsWheel.spin { animation: nsSpin .9s ease-in-out; }
+@keyframes nsSpin { to { transform: rotate(360deg); } }
+#nightUI .nsWheel .cab {
+  position: absolute; transform: translate(-50%, -50%); width: 64px; height: 64px; min-width: 56px; padding: 2px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 16px;
+}
+#nightUI .nsWheel .cab .wt { font-size: 12px; letter-spacing: -1px; color: var(--ns-brass); }
+#nightUI .nsWheel .cab small { font-size: 18px; font-weight: 900; }
+#nightUI .nsWheel .cab em { position: absolute; top: -8px; right: -8px; font-style: normal; font-size: 14px; }
+#nightUI .nsWheel .cab.sel { border-color: var(--ns-cyan); background: rgba(54, 218, 196, .25); }
+#nightUI .nsWheel .cab.locked { border-style: dashed; opacity: .85; }
+#nightUI .nsWheel .cab.bad { border-color: var(--ns-orange); }
+
+/* ---- 結算 ---- */
+.nsMedals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; }
+.nsMedals .medal { text-align: center; padding: 10px 6px; border-radius: 12px; background: rgba(255, 241, 214, .06); opacity: .6; }
+.nsMedals .medal.on { opacity: 1; border: 2px solid var(--ns-brass); }
+.nsMedals .medal span { font-size: 28px; display: block; }
+.nsMedals .medal b { display: block; font-size: 14px; color: var(--ns-brass); }
+.nsMedals .medal small { font-size: 12px; opacity: .85; }
+.nsCf { padding: 10px 12px; border-radius: 12px; background: rgba(244, 145, 70, .12); border-left: 4px solid var(--ns-orange); font-size: 15px; line-height: 1.5; }
+
+/* ---- 提示訊息 ---- */
+.nsToasts { position: absolute; left: 50%; top: calc(64px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; align-items: center; width: 92%; z-index: 6; }
+.nsToast { background: rgba(17, 41, 60, .95); border: 1px solid var(--ns-brass); border-radius: 12px; padding: 8px 14px; font-size: 14px; text-align: center; transition: opacity .5s; }
+.nsToast.out { opacity: 0; }
+
+/* ---- 窄螢幕 ---- */
+@media (max-width: 560px) {
+  .nsTop { gap: 4px; padding-left: 6px; padding-right: 6px; }
+  .nsPill { padding: 0 7px; gap: 3px; }
+  .nsPill .lbl { display: none; }
+  .nsPower i { width: 7px; height: 18px; }
+  #nightUI .nsTop .nsIcon { padding: 0 6px; font-size: 16px; }
+}
+@media (max-width: 400px) {
+  .nsPill { padding: 0 7px; font-size: 16px; }
+  .nsPill .lbl { display: none; }
+  .nsPower i { width: 7px; }
+  #nightUI .nsIcon { padding: 0 9px; }
+}
+/* ---- 橫式手機：面板改到右側，預測條變窄 ---- */
+@media (max-height: 520px) and (orientation: landscape) {
+  .nsTop { padding-top: calc(4px + env(safe-area-inset-top, 0px)); }
+  .nsSheet { left: auto; top: 0; width: min(60%, 380px); max-height: none; border-radius: 18px 0 0 18px; border-top: 0; border-left: 2px solid var(--ns-brass); transform: translateX(105%); }
+  .nsSheet.on { transform: translateX(0); }
+  .nsSheet { transition: transform .22s ease-out, visibility 0s linear .22s; }
+  .nsForecast { grid-template-columns: repeat(3, auto); justify-content: start; gap: 14px; padding: 3px 10px; }
+  .nsForecast .fc { flex-direction: row; gap: 6px; }
+  .nsCtl { flex-direction: row; bottom: calc(34px + env(safe-area-inset-bottom, 0px)); }
+  .nsCard { max-height: 100%; padding: 10px 14px; }
+  .nsCard h2 { font-size: 19px; }
+  .nsLinkage { gap: 6px; }
+  .nsLinkage .cell { height: 34px; }
+  .nsWheel { width: min(220px, 52vh); }
+  .nsCard.repair { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; width: min(760px, 100%); }
+  .nsCard.repair h2, .nsCard.repair .nsSymptom { grid-column: 1 / -1; }
+  .nsCard.repair .nsLinkage, .nsCard.repair .nsWheel { grid-column: 1; grid-row: 3 / span 3; }
+  .nsCard.repair .nsRepairTools, .nsCard.repair .nsHint, .nsCard.repair .nsBtnRow { grid-column: 2; }
+}
