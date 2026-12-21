@@ -74,6 +74,37 @@
     { t: 220, type: "lastCheck" }  // 21:40 末班檢查
   ];
 
+  /* 夜班設定檔。standard = V3 四小時夜班（1 步 = 1 園內分鐘）。
+   * first = V5 第 03 節第一夜教學：3 分鐘營業段，1 步 = 1 秒，只開木馬與咖啡杯，
+   * 0、35、80、120 秒入園 3、5、8、8 人；每站約 15 秒一班（行駛 12＋上下車 3），站間 4 秒，
+   * 等候 35 秒提醒、50 秒離開；24 人滿 18 張過關。數值是 V5 的設計起點，之後依試玩調整。 */
+  var PROFILES = {
+    standard: {
+      id: "standard", unit: "min", endT: END_T, batches: BATCHES, events: EVENTS, softEvents: SOFT_EVENTS,
+      base: BASE, open: { carousel: true, cups: true, ferris: false }, tune: DEFAULT_TUNE,
+      amber: AMBER_AFTER, moveCost: MOVE_COST, passTickets: 80, needLastRun: true
+    },
+    first: {
+      id: "first", unit: "s", endT: 180,
+      batches: [
+        { t: 0, n: 3, free: 2, des: 1, relay: 0, early: true },
+        { t: 35, n: 5, free: 3, des: 1, relay: 1, early: true },
+        { t: 80, n: 8, free: 4, des: 2, relay: 2, early: true },
+        { t: 120, n: 8, free: 4, des: 2, relay: 2, early: true }
+      ],
+      events: [], softEvents: [],
+      base: {
+        carousel: { power: 0, seats: 8, dur: 12 },
+        cups: { power: 0, seats: 6, dur: 12 },
+        ferris: { power: 0, seats: 12, dur: 15 }
+      },
+      open: { carousel: true, cups: true, ferris: false },
+      tune: { leave: 50, walk: 4, gather: 3, turn: 3 },
+      amber: 35, moveCost: 4, passTickets: 18, needLastRun: false
+    }
+  };
+  function P(s) { return PROFILES[(s && s.profile) || "standard"] || PROFILES.standard; }
+
   var COMMISSIONS = {
     grad: { id: "grad", name: "畢業旅行團", nameEn: "School trip", target: "carousel",
       desc: "20:00 的 7 位指定票全指定木馬；完成 6 張以上加 5 枚金色票根。" },
@@ -125,10 +156,11 @@
   }
 
   /* ---------------- 建立夜班 ---------------- */
-  function makeStation(id, open) {
+  function makeStation(id, open, base) {
+    base = base || BASE;
     return {
       id: id, open: open, module: null,
-      stats: { power: BASE[id].power, seats: BASE[id].seats, dur: BASE[id].dur },
+      stats: { power: base[id].power, seats: base[id].seats, dur: base[id].dur },
       queue: [], status: "idle", riders: [], runEnds: -1, runPower: 0, runStart: -1,
       nextDepart: null, stopAfter: false, stopped: false, powerWait: false, departures: 0
     };
@@ -136,7 +168,7 @@
 
   function genTickets(s) {
     var guests = [];
-    BATCHES.forEach(function (b, bi) {
+    P(s).batches.forEach(function (b, bi) {
       var types = [];
       var i;
       for (i = 0; i < b.free; i++) types.push("free");
@@ -176,9 +208,12 @@
       repairs: { carousel: null, ferris: null },
       runs: [], lastRun: null, notes: [], log: [], result: null,
       scenario: opts.scenario || "standard",
-      tune: Object.assign({}, DEFAULT_TUNE, opts.tune || {})
+      profile: PROFILES[opts.profile] ? opts.profile : "standard",
+      session: opts.session || null
     };
-    STATIONS.forEach(function (id) { s.st[id] = makeStation(id, id !== "ferris"); });
+    var prof = P(s);
+    s.tune = Object.assign({}, prof.tune, opts.tune || {});
+    STATIONS.forEach(function (id) { s.st[id] = makeStation(id, !!prof.open[id], prof.base); });
     s.guests = genTickets(s);
     return s;
   }
@@ -337,7 +372,7 @@
     if (st.nextDepart == null) st.nextDepart = t + s.tune.gather;
     var isLast = st.id === "ferris" && s.reservation.active && t === LAST_RUN_T;
     if (!isLast && t < st.nextDepart) return;
-    if (t + st.stats.dur > END_T) return; // 閉園前趕不回來的班次不發
+    if (t + st.stats.dur > P(s).endT) return; // 閉園前趕不回來的班次不發
     if (st.id === "ferris" && s.reservation.active && !isLast && t + st.stats.dur > LAST_RUN_T) return;
     if (powerUsed(s) + st.stats.power > powerCap(s)) { st.powerWait = true; return; }
     var boarded = [];
@@ -376,7 +411,7 @@
 
   function advance(s) {
     if (s.over || s.pending) return false;
-    var ev = EVENTS[s.cursor];
+    var ev = P(s).events[s.cursor];
     if (ev && ev.t <= s.t) { s.pending = { type: ev.type, t: s.t }; return false; }
     var t = s.t;
     // 1. 回站的班次：蓋章、送往下一站
@@ -389,7 +424,7 @@
       if (g.where === "walk" && g.walkArrive <= t) enqueue(s, g, g.walkTo, false);
     });
     // 3. 入園批次
-    BATCHES.forEach(function (b, bi) {
+    P(s).batches.forEach(function (b, bi) {
       if (b.t !== t) return;
       s.guests.forEach(function (g) {
         if (g.batch !== bi || g.where !== "pending") return;
@@ -413,7 +448,7 @@
         g.where = "left"; g.leftAt = t; g.station = null;
       }
     });
-    if (t >= END_T) { finalize(s); return false; }
+    if (t >= P(s).endT) { finalize(s); return false; }
     // 5. 發車（末班時刻先讓摩天輪拿電）
     var order = (t === LAST_RUN_T && s.reservation.active) ? ["ferris", "carousel", "cups"] : STATIONS;
     order.forEach(function (id) { tryDepart(s, s.st[id]); });
@@ -508,7 +543,7 @@
         chosen.forEach(function (gid) {
           var g = s.guests[gid];
           removeFromQueue(from, gid);
-          g.where = "walk"; g.walkTo = cmd.to; g.walkArrive = s.t + MOVE_COST; g.station = null;
+          g.where = "walk"; g.walkTo = cmd.to; g.walkArrive = s.t + P(s).moveCost; g.station = null;
           g.movedKeep = true;
         });
         // 「移動不洗掉等待時間」：抵達時保留 queueSince
@@ -554,7 +589,7 @@
     s.over = true;
     var completed = 0, left = 0;
     s.guests.forEach(function (g) {
-      if (g.where === "done" && g.doneAt <= END_T) completed++;
+      if (g.where === "done" && g.doneAt <= P(s).endT) completed++;
       if (g.where === "left") left++;
     });
     if (s.commission) {
@@ -569,7 +604,8 @@
       gold: s.gold + s.commissionBonus,
       commission: s.commission, commissionBonus: s.commissionBonus,
       medals: { lastRun: lastBoarded >= 6, eighty: completed >= 80, ninetyFive: completed >= 95 && left === 0 },
-      pass: completed >= 80 && lastBoarded >= 6,
+      pass: completed >= P(s).passTickets && (!P(s).needLastRun || lastBoarded >= 6),
+      passTickets: P(s).passTickets, entered: s.guests.filter(function (g) { return g.where !== "pending"; }).length,
       counterfactual: counterfactual(s)
     };
     s.result = res;
@@ -754,8 +790,9 @@
   }
 
   function upcomingBatch(s) {
-    for (var i = 0; i < BATCHES.length; i++) {
-      var b = BATCHES[i];
+    var bs = P(s).batches;
+    for (var i = 0; i < bs.length; i++) {
+      var b = bs[i];
       if (b.t > s.t && b.t - s.t <= 20) {
         var mix = { free: 0, des: {}, relay: {} };
         s.guests.forEach(function (g) {
@@ -961,6 +998,7 @@
 
   return {
     STATIONS: STATIONS, NAMES: NAMES, NAMES_EN: NAMES_EN, BASE: BASE, MODULES: MODULES,
+    PROFILES: PROFILES, profile: P,
     BATCHES: BATCHES, EVENTS: EVENTS, SOFT_EVENTS: SOFT_EVENTS, COMMISSIONS: COMMISSIONS,
     END_T: END_T, LAST_RUN_T: LAST_RUN_T, TOTAL_POWER: TOTAL_POWER, LEAVE_AFTER: LEAVE_AFTER,
     AMBER_AFTER: AMBER_AFTER, DEFAULT_TUNE: DEFAULT_TUNE, MOVE_MAX: MOVE_MAX, MOVE_COST: MOVE_COST,

@@ -2,6 +2,8 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8" />
+<script>/* V5：主線改為可行走的空園（park.html）。網址加 ?classic 或 ?night 留在舊版 */
+(function () { if (!/[?&](classic|night)\b/.test(location.search)) location.replace("park.html" + location.search + location.hash); })();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
 <meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
