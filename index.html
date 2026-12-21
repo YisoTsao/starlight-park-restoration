@@ -58,7 +58,7 @@
     border-radius: 18px; padding: 6px 12px 8px;
     box-shadow: 0 4px 0 rgba(160,90,60,.25), 0 8px 18px rgba(60,40,90,.18);
   }
-  #stageTitle { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 800; color: #7a3b5e; letter-spacing: .4px; line-height: 1.15; }
+  #stageTitle { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 800; color: #7a3b5e; letter-spacing: .4px; line-height: 1.15; }
   #barWrap { margin-top: 5px; height: 11px; border-radius: 8px; background: #f0ddcf; overflow: hidden; box-shadow: inset 0 2px 3px rgba(120,70,40,.25); }
   #bar { height: 100%; width: 0%; border-radius: 8px; background: linear-gradient(90deg, #38b6d3, #5fd68b); transition: width .18s ease; }
   #barLabel { margin-top: 4px; font-size: 13px; font-weight: 700; color: #8a6a55; font-variant-numeric: tabular-nums; }
@@ -427,6 +427,42 @@
     #dialogue { padding: 16px; align-items: flex-start; }
     #dlgCard { width: min(440px, 42vw); }
   }
+  /* ---------- 3D camera cluster ---------- */
+  #camUI {
+    position: absolute; right: 10px; z-index: 7; display: flex; flex-direction: column; gap: 8px;
+    top: calc(74px + env(safe-area-inset-top, 0px));
+  }
+  #stage[data-mode="ride"] #camUI { top: calc(226px + env(safe-area-inset-top, 0px)); }
+  #camUI button {
+    width: 52px; height: 52px; min-height: 52px; border-radius: 50%; border: 3px solid #fff; cursor: pointer;
+    background: rgba(255,251,243,.94); color: #7a3b5e; font-family: inherit; font-size: 19px; font-weight: 900;
+    box-shadow: 0 4px 0 rgba(160,90,60,.28); display: flex; align-items: center; justify-content: center; padding: 0;
+  }
+  #camUI button:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(160,90,60,.28); }
+  #camUI button.on { background: linear-gradient(180deg,#ffd9e8,#ffb9d2); border-color:#d97f9c; }
+  #camUI button small { font-size: 10px; display:block; line-height:1; }
+  #camNightBtn { display: none !important; }
+  #camNightBtn.avail { display: flex !important; }
+  #dirtArrow {
+    position: absolute; z-index: 7; display: none; width: 54px; height: 54px; margin: -27px 0 0 -27px;
+    border-radius: 50%; background: rgba(70,42,80,.78); color: #ffd166; font-size: 26px; font-weight: 900;
+    align-items: center; justify-content: center; pointer-events: none;
+    box-shadow: 0 4px 14px rgba(60,20,70,.4); border: 3px solid rgba(255,255,255,.85);
+  }
+  #dirtArrow.on { display: flex; animation: dirtBounce .8s ease-in-out infinite; }
+  @keyframes dirtBounce { 0%,100% { scale: 1; } 50% { scale: 1.14; } }
+  #drawerBtns { display: flex; gap: 8px; margin-top: 10px; }
+  #drawerBtns .bigBtn { min-height: 52px; font-size: 14.5px; }
+  #drawerBtn { width: 100%; margin-top: 10px; }
+  .diffSeg { display: flex; gap: 6px; }
+  .diffSeg button {
+    min-height: 48px; padding: 0 12px; border-radius: 999px; border: 2.5px solid #f0ddcf; cursor: pointer;
+    background: #fff; color: #8a6a55; font-family: inherit; font-size: 13.5px; font-weight: 900;
+  }
+  .diffSeg button.sel { background: linear-gradient(180deg,#ffd9e8,#ffb9d2); border-color:#d97f9c; color:#7a2148; }
+  @media (min-width: 760px) and (min-aspect-ratio: 1/1) {
+    #stage[data-mode="ride"] #camUI { top: calc(74px + env(safe-area-inset-top, 0px)); }
+  }
   @media (prefers-reduced-motion: reduce) {
     #hint.pulse, #dlgNext { animation: none; }
   }
@@ -437,6 +473,13 @@
   <div id="gl"></div>
   <div id="hubLabels"></div>
   <div id="popups"></div>
+  <div id="camUI" aria-label="3D camera controls">
+    <button id="camResetBtn" aria-label="Reset camera view" title="Reset view">⌂</button>
+    <button id="camPresetBtn" aria-label="Camera preset front side top" title="Front / Side / Top">◐</button>
+    <button id="camAutoBtn" aria-label="Auto rotate camera" title="Auto-rotate">◎</button>
+    <button id="camNightBtn" aria-label="Toggle night opening" title="Night">🌙</button>
+  </div>
+  <div id="dirtArrow" aria-hidden="true">➤</div>
 
   <div id="hud">
     <div id="topBar">
@@ -453,8 +496,8 @@
       <div id="stageTop">
         <div id="stageTitle">Inspect</div>
         <div id="camBtns">
-          <button id="camL" aria-label="Rotate camera left">⟲</button>
-          <button id="camR" aria-label="Rotate camera right">⟳</button>
+          <button id="camL" aria-label="Rotate camera 90 degrees left">⟲90°</button>
+          <button id="camR" aria-label="Rotate camera 90 degrees right">⟳90°</button>
         </div>
         <button id="retryBtn">↺ 重試</button>
       </div>
@@ -494,6 +537,10 @@
       </div>
       <div id="drawerMech"></div>
       <button class="bigBtn btnGreen" id="drawerBtn">開始修復</button>
+      <div id="drawerBtns">
+        <button class="bigBtn btnPink" id="drawerFxBtn" style="display:none">✨ 互動</button>
+        <button class="bigBtn btnGold" id="drawerUpBtn" style="display:none">⬆ 升級</button>
+      </div>
     </div>
     <div id="hubPanel"></div>
     <div id="hubTabs">
@@ -566,6 +613,10 @@
       <h2 id="settingsTitle">Settings 設定</h2>
       <div class="setRow"><span class="qName" id="setLangName">Language 語言</span>
         <button class="smallBtn green" id="setLangBtn">EN / 繁中</button></div>
+      <div class="setRow"><span class="qName" id="setDiffName">Difficulty 難度</span>
+        <div class="diffSeg" id="diffSeg">
+          <button data-diff="easy">輕鬆</button><button data-diff="normal">標準</button><button data-diff="hard">挑戰</button>
+        </div></div>
       <div class="setRow"><span class="qName" id="setSoundName">Sound 音效</span>
         <button class="smallBtn green" id="setSoundBtn">On 開</button></div>
       <div class="setRow"><span class="qName" id="setResetName">Reset save 重置存檔</span>
@@ -750,7 +801,65 @@ var DECOR_DEFS = [
   { id: "flower",  ico: "🌷", nameEn: "Flower Bed",    nameZh: "花圃",   price: 60 },
   { id: "balloon", ico: "🎈", nameEn: "Balloon Bunch", nameZh: "氣球束", price: 90 },
   { id: "bench",   ico: "🪑", nameEn: "Bench",         nameZh: "長椅",   price: 70 },
-  { id: "lamp",    ico: "🏮", nameEn: "Park Lamp",     nameZh: "路燈",   price: 110 }
+  { id: "lamp",    ico: "🏮", nameEn: "Park Lamp",     nameZh: "路燈",   price: 110 },
+  { id: "fountain", ico: "⛲", nameEn: "Star Fountain", nameZh: "星星噴泉", price: 180 },
+  { id: "foodstall", ico: "🍿", nameEn: "Popcorn Stall", nameZh: "爆米花攤", price: 150 },
+  { id: "photospot", ico: "📸", nameEn: "Photo Spot",  nameZh: "拍照點",   price: 130 },
+  { id: "ballooncart", ico: "🎪", nameEn: "Balloon Cart", nameZh: "氣球車", price: 160 }
+];
+
+/* ---- difficulty: relaxed / normal / challenge (applies from the next commission) ---- */
+var DIFF = {
+  easy:   { faultDelta: -1, tol: 1.55, speed: 0.78, hintAfter: 1, rewardMul: 0.9,  brush: 1.3,  seq: -1, hold: 0.8,
+            nameEn: "Relaxed", nameZh: "輕鬆", stars: [88, 72, 50] },
+  normal: { faultDelta: 0,  tol: 1.0,  speed: 1.0,  hintAfter: 2, rewardMul: 1.0,  brush: 1.0,  seq: 0,  hold: 1.0,
+            nameEn: "Normal", nameZh: "標準", stars: [90, 75, 55] },
+  hard:   { faultDelta: 1,  tol: 0.68, speed: 1.28, hintAfter: 3, rewardMul: 1.25, brush: 0.85, seq: 1,  hold: 1.18,
+            nameEn: "Challenge", nameZh: "挑戰", stars: [92, 80, 60] }
+};
+function diffCfg() { return DIFF[G.difficulty] || DIFF.normal; }
+function tolK() { return diffCfg().tol; }
+function seqLen(base) { return clamp(base + diffCfg().seq, 2, 5); }
+/* normal-difficulty diagnosis counts per ride: gentle tutorial -> hardest finale */
+var FAULT_TIER = [3, 3, 4, 4, 5, 5];
+/* extra diagnosis spots around the back/sides — orbiting is part of the hunt */
+var EXTRA_FAULTS = [
+  [ { id: "x-backskirt", en: "Loose back skirt panel", zh: "鬆動的後方裙邊", pos: [0, 0.45, -3.6],
+      clueEn: "A panel rattles around the back — drag the background to orbit.", clueZh: "後方有塊裙邊在響——拖曳背景轉到背面看看。" },
+    { id: "x-sidebulbs", en: "Dim side bulb run", zh: "側邊燈泡偏暗", pos: [-3.75, 3.5, 0],
+      clueEn: "The roof bulbs dim on the left side.", clueZh: "屋頂左側的燈泡明顯偏暗。" },
+    { id: "x-pole", en: "Wobbly horse pole", zh: "晃動的木馬柱", pos: [-1.6, 1.9, -1.6],
+      clueEn: "One pole at the back-left wobbles as it turns.", clueZh: "左後方有一根木馬柱轉動時會晃。" } ],
+  [ { id: "x-backbelt", en: "Belt rubs at the back", zh: "後方傳動帶摩擦", pos: [0, 0.4, -3.65],
+      clueEn: "A rubbing sound under the back rim — orbit around.", clueZh: "轉盤後緣下方有摩擦聲——轉到背面看看。" },
+    { id: "x-spout", en: "Dripping teapot spout", zh: "滴水的茶壺嘴", pos: [1.25, 1.95, 0],
+      clueEn: "The spout drips even with no tea inside.", clueZh: "茶壺裡沒茶，壺嘴卻一直滴水。" },
+    { id: "x-cuprim", en: "Cracked cup rim", zh: "裂開的杯緣", pos: [-1.59, 1.3, -1.59],
+      clueEn: "The back-left cup has a crack in its rim.", clueZh: "左後方的杯子邊緣有一道裂痕。" } ],
+  [ { id: "x-bolt", en: "Loose support bolt", zh: "鬆動的支架螺栓", pos: [-2.25, 1.1, 0],
+      clueEn: "The left A-frame leg creaks at its foot.", clueZh: "左側支架腳邊傳來吱嘎聲。" },
+    { id: "x-backhub", en: "Dark back hub light", zh: "熄滅的背面中心燈", pos: [0, 4.7, -0.9],
+      clueEn: "From behind, the hub star is dark too — orbit to check.", clueZh: "從背面看中心星也是暗的——轉過去確認。" },
+    { id: "x-hanger", en: "Squeaky top hanger", zh: "吱吱作響的頂端吊架", pos: [0.9, 7.6, 0],
+      clueEn: "A squeak from a hanger near the top of the wheel.", clueZh: "輪圈頂端附近的吊架一直吱吱響。" } ],
+  [ { id: "x-branch", en: "Branch on the back track", zh: "後方軌道上的樹枝", pos: [0, 0.5, -2.95],
+      clueEn: "Something lies across the rails behind the station.", clueZh: "車站後方的鐵軌上橫著東西。" },
+    { id: "x-stsign", en: "Flickering station sign", zh: "閃爍的車站招牌", pos: [-1.4, 2.0, -3.35],
+      clueEn: "The station sign flickers at the back of the loop.", clueZh: "環線後方的車站招牌一直閃爍。" },
+    { id: "x-buffer", en: "Bent buffer stop", zh: "彎掉的止衝擋", pos: [2.95, 0.65, 0],
+      clueEn: "The buffer at the right curve leans sideways.", clueZh: "右側彎道的止衝擋歪向一邊。" } ],
+  [ { id: "x-backwin", en: "Rattling back window", zh: "作響的後窗", pos: [0, 2.75, -1.8],
+      clueEn: "A window rattles around the back — orbit behind the house.", clueZh: "後方有扇窗一直作響——轉到鬼屋背面看看。" },
+    { id: "x-pumpkin", en: "Pumpkin lantern out", zh: "熄滅的南瓜燈", pos: [-2.6, 0.55, 2.3],
+      clueEn: "One pumpkin lantern by the porch has gone dark.", clueZh: "門廊旁有一顆南瓜燈熄滅了。" },
+    { id: "x-sidewall", en: "Cracked side wall", zh: "裂開的側牆", pos: [-2.25, 1.7, 0],
+      clueEn: "A crack runs down the left wall of the house.", clueZh: "房子左側牆面有一道裂痕。" } ],
+  [ { id: "x-backseat", en: "Twisted back seat", zh: "扭曲的後方座椅", pos: [0, 2.6, -2.65],
+      clueEn: "A seat at the back hangs twisted — orbit around.", clueZh: "後方有一張座椅吊得歪歪的——轉過去看看。" },
+    { id: "x-mast", en: "Loose mast band", zh: "鬆動的桅桿箍環", pos: [0, 3.4, 0.55],
+      clueEn: "A band on the mast slides up and down.", clueZh: "桅桿上的箍環一直上下滑動。" },
+    { id: "x-baserim", en: "Rusty base rim (back)", zh: "生鏽的後方底座邊", pos: [0, 0.45, -3.25],
+      clueEn: "The base rim is rustiest at the very back.", clueZh: "底座邊緣在正後方鏽得最厲害。" } ]
 ];
 
 /* ============================== audio ============================== */
@@ -768,6 +877,7 @@ function audioInit() {
     waterGain = AC.createGain(); waterGain.gain.value = 0;
     src.connect(bp); bp.connect(hp); hp.connect(waterGain); waterGain.connect(master);
     src.start();
+    ambientStart();
   } catch (e) { /* audio unavailable */ }
 }
 function tone(freq, dur, type, vol, slideTo, delay) {
@@ -831,16 +941,49 @@ function musicStart(rideIdx, bpm) {
   musicRide = rideIdx || 0; musicStep = 0;
   var mel = MELODIES[musicRide % MELODIES.length];
   var stepMs = bpm ? Math.round(60000 / bpm / 2) : mel.tempo;
+  var nightVar = G.nightMode && G.mode === "hub";
+  if (nightVar) stepMs = Math.round(stepMs * 1.22); // night variation: slower, dreamier
+  var volK = nightVar ? 0.72 : 1;
   musicTimer = setInterval(function () {
     if (muted) return;
     var n = mel.notes[musicStep % mel.notes.length];
-    if (n) { tone(n, 0.42, "triangle", 0.12); tone(n * 2, 0.25, "sine", 0.032); }
+    if (n) { tone(n, 0.42, "triangle", 0.12 * volK); tone(n * 2, 0.25, "sine", 0.032 * volK); }
     var b = BASS[musicStep % BASS.length];
-    if (b) tone(b / 2, 0.5, "sine", 0.09);
+    if (b) tone(b / 2, 0.5, "sine", 0.09 * volK);
     musicStep++;
   }, stepMs);
 }
 function musicStop() { if (musicTimer) { clearInterval(musicTimer); musicTimer = null; } }
+var ambientTimer = null;
+function ambientStart() {
+  if (ambientTimer) return;
+  ambientTimer = setInterval(function () {
+    if (!AC || muted) return;
+    var night = G.night > 0.5;
+    var r = Math.random();
+    if (night) {
+      if (r < 0.45) { // crickets
+        for (var i = 0; i < 3; i++) tone(4200, 0.05, "sine", 0.012, null, i * 0.09);
+      } else if (r < 0.6) { // owl
+        tone(392, 0.22, "sine", 0.035, 330); tone(392, 0.3, "sine", 0.03, 320, 0.32);
+      } else if (r < 0.8) { // wind chime
+        tone([1568, 1760, 2093][Math.floor(Math.random() * 3)], 0.9, "sine", 0.02);
+      }
+    } else {
+      if (r < 0.4) { // bird chirp
+        var f = rand(2200, 3200);
+        tone(f, 0.09, "sine", 0.025, f * 1.35); tone(f * 1.2, 0.08, "sine", 0.02, f, 0.13);
+      } else if (r < 0.58) { // wind chime
+        tone([1318, 1568, 1760, 2093][Math.floor(Math.random() * 4)], 1.0, "sine", 0.022);
+      } else if (r < 0.72 && G.opened.some(Boolean)) { // distant laughter
+        for (var j = 0; j < 3; j++) tone(rand(700, 950), 0.09, "triangle", 0.016, null, j * 0.14);
+      } else if (r < 0.86 && G.mode === "hub" && G.opened.some(Boolean)) { // soft ride mechanism
+        noiseBurst(0.25, 700, 0.018, "bandpass");
+        tone(rand(180, 260), 0.18, "sine", 0.02, 140);
+      }
+    }
+  }, 2700);
+}
 function waterSet(on) {
   if (!AC || !waterGain) return;
   waterGain.gain.setTargetAtTime(on && !muted ? 0.16 : 0, AC.currentTime, on ? 0.05 : 0.09);
@@ -849,7 +992,7 @@ function waterSet(on) {
 /* ============================== three setup ============================== */
 var stageEl = document.getElementById("stage"), glEl = document.getElementById("gl");
 var renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -860,45 +1003,112 @@ glEl.appendChild(renderer.domElement);
 var scene = new THREE.Scene();
 var SKY_DAY = new THREE.Color(0x9fd8f2), SKY_NIGHT = new THREE.Color(0x232350);
 scene.background = SKY_DAY.clone();
-scene.fog = new THREE.Fog(0xcfe9f4, 95, 190);
-var camera = new THREE.OrthographicCamera(-10, 10, 10, -10, 0.1, 220);
-var camTarget = new THREE.Vector3(0, 1, 0);
+scene.fog = new THREE.Fog(0xcfe9f4, 120, 260);
+/* ---- true 3D orbit camera: 360 yaw, 30-75deg pitch, zoom, damping + inertia ---- */
+var camera = new THREE.PerspectiveCamera(44, 0.6, 0.1, 320);
+var camTarget = new THREE.Vector3(0, 1, 0);      // current look-at (smoothed)
+var camTgtGoal = new THREE.Vector3(0, 0.2, 1.9); // goal look-at for current mode
 var camAnim = null;
-var camYaw = 0; // limited orbit for the repair view (spec 06/08)
-function desiredCam() {
+var CAM_PITCH_MIN = 0.52, CAM_PITCH_MAX = 1.31;  // ~30deg .. ~75deg
+var camYaw = 0, camPitch = 0.92, camZoom = 1;    // current (smoothed) orbit state
+var camYawG = 0, camPitchG = 0.92, camZoomG = 1; // goal orbit state (input writes here)
+var camVelYaw = 0, camVelPitch = 0;              // inertia after release
+var camAuto = false;                             // auto-rotate showcase
+var camPresetIdx = 0;
+var camNeedW = 24.2, camNeedH = 25, camDefaultPitch = 0.92;
+function camFitDist() {
   var aspect = camera.aspect || 0.6;
-  var needW, needH, tgt, elev;
-  if (G.mode === "ride" && chapter.ride) {
-    needW = 12.6; needH = 9.4; elev = 0.73; // ~42 deg
-    tgt = new THREE.Vector3(0, chapter.ride.def.camY, 0);
-  } else {
-    needW = 24.2; needH = 25; elev = 0.92; // ~53 deg park view
-    tgt = new THREE.Vector3(0, 0.2, 1.9);
-  }
-  var viewH = Math.max(needH, needW / aspect);
-  var dist = 60;
-  var pos = new THREE.Vector3(
-    tgt.x + Math.sin(camYaw) * Math.cos(elev) * dist,
-    tgt.y + Math.sin(elev) * dist,
-    tgt.z + Math.cos(camYaw) * Math.cos(elev) * dist);
-  return { pos: pos, tgt: tgt, viewH: viewH };
+  var tanHalf = Math.tan(camera.fov * Math.PI / 360);
+  var distH = (camNeedH / 2) / tanHalf;
+  var distW = (camNeedW / 2) / (tanHalf * aspect);
+  return Math.max(distH, distW);
+}
+function applyCamera() {
+  var dist = camFitDist() * camZoom;
+  camera.position.set(
+    camTarget.x + Math.sin(camYaw) * Math.cos(camPitch) * dist,
+    camTarget.y + Math.sin(camPitch) * dist,
+    camTarget.z + Math.cos(camYaw) * Math.cos(camPitch) * dist);
+  camera.lookAt(camTarget);
 }
 function frameCamera(animate) {
   var w = stageEl.clientWidth, h = stageEl.clientHeight;
-  renderer.setSize(w, h);
-  camera.aspect = w / h;
-  var d = desiredCam();
-  var viewH = d.viewH, viewW = viewH * camera.aspect;
-  camera.left = -viewW / 2; camera.right = viewW / 2;
-  camera.top = viewH / 2; camera.bottom = -viewH / 2;
-  camera.updateProjectionMatrix();
-  if (animate && !reducedMotion) {
-    camAnim = { fromPos: camera.position.clone(), toPos: d.pos, fromTgt: camTarget.clone(), toTgt: d.tgt, t: 0, dur: 0.95 };
+  if (w > 0 && h > 0) { renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  if (G.mode === "ride" && chapter.ride) {
+    camNeedW = 11.6; camNeedH = 10.2; camDefaultPitch = 0.62;
+    camTgtGoal.set(0, chapter.ride.def.camY, 0);
   } else {
-    camAnim = null;
-    camera.position.copy(d.pos); camTarget.copy(d.tgt);
-    camera.lookAt(camTarget);
+    camNeedW = 24.6; camNeedH = 24; camDefaultPitch = 0.86;
+    camTgtGoal.set(0, 0.2, 1.9);
   }
+  if (animate) {
+    // glide to the mode's default front view (nearest equivalent yaw, no long spin)
+    var yawGoal = Math.round(camYaw / (Math.PI * 2)) * Math.PI * 2;
+    if (reducedMotion) {
+      camYaw = camYawG = yawGoal; camPitch = camPitchG = camDefaultPitch;
+      camZoom = camZoomG = 1; camTarget.copy(camTgtGoal); camAnim = null; applyCamera();
+    } else {
+      camAnim = { t: 0, dur: 0.95,
+        fromYaw: camYaw, toYaw: yawGoal, fromPitch: camPitch, toPitch: camDefaultPitch,
+        fromZoom: camZoom, toZoom: 1,
+        fromTgt: camTarget.clone(), toTgt: camTgtGoal.clone() };
+      camYawG = yawGoal; camPitchG = camDefaultPitch; camZoomG = 1;
+    }
+    camVelYaw = 0; camVelPitch = 0; camPresetIdx = 0;
+  } else {
+    camTarget.copy(camTgtGoal);
+    applyCamera();
+  }
+  stageEl.setAttribute("data-mode", G.mode);
+}
+function resetCameraView() {
+  camAnim = null;
+  camYawG = Math.round(camYaw / (Math.PI * 2)) * Math.PI * 2;
+  camPitchG = camDefaultPitch; camZoomG = 1; camPresetIdx = 0;
+  camVelYaw = 0; camVelPitch = 0;
+}
+function cycleCamPreset() {
+  camAnim = null;
+  camPresetIdx = (camPresetIdx + 1) % 3;
+  var base = Math.round(camYaw / (Math.PI * 2)) * Math.PI * 2;
+  if (camPresetIdx === 0) { camYawG = base; camPitchG = camDefaultPitch; camZoomG = 1; }
+  else if (camPresetIdx === 1) { camYawG = base + Math.PI / 2; camPitchG = 0.62; camZoomG = 0.92; }
+  else { camYawG = base + Math.PI; camPitchG = 1.22; camZoomG = 1.05; }
+  return camPresetIdx;
+}
+function setCamAuto(on) {
+  camAuto = !!on;
+  var b = document.getElementById("camAutoBtn");
+  if (b) b.className = camAuto ? "on" : "";
+}
+function updateCamera(dt) {
+  if (camAnim) {
+    camAnim.t += dt / camAnim.dur;
+    var k = clamp(camAnim.t, 0, 1);
+    var ease = 1 - Math.pow(1 - k, 3);
+    camYaw = lerp(camAnim.fromYaw, camAnim.toYaw, ease);
+    camPitch = lerp(camAnim.fromPitch, camAnim.toPitch, ease);
+    camZoom = lerp(camAnim.fromZoom, camAnim.toZoom, ease);
+    camTarget.lerpVectors(camAnim.fromTgt, camAnim.toTgt, ease);
+    if (k >= 1) camAnim = null;
+    applyCamera();
+    return;
+  }
+  if (camAuto && !reducedMotion) camYawG += dt * 0.22;
+  if (!gesture.active) { // inertia glide after release
+    if (Math.abs(camVelYaw) > 0.001 || Math.abs(camVelPitch) > 0.001) {
+      camYawG += camVelYaw * dt;
+      camPitchG = clamp(camPitchG + camVelPitch * dt, CAM_PITCH_MIN, CAM_PITCH_MAX);
+      var decay = Math.exp(-2.6 * dt);
+      camVelYaw *= decay; camVelPitch *= decay;
+    }
+  }
+  var damp = 1 - Math.exp(-9 * dt); // critically-damped feel
+  camYaw += (camYawG - camYaw) * damp;
+  camPitch += (camPitchG - camPitch) * damp;
+  camZoom += (camZoomG - camZoom) * damp;
+  camTarget.lerp(camTgtGoal, damp);
+  applyCamera();
 }
 window.addEventListener("resize", function () { frameCamera(false); });
 
@@ -916,6 +1126,25 @@ var fill = new THREE.DirectionalLight(0xbfe0ff, 0.35);
 fill.position.set(-9, 7, 7); scene.add(fill);
 var nightGlow = new THREE.PointLight(0xffc98a, 0, 40, 1.4);
 nightGlow.position.set(0, 6, 4); scene.add(nightGlow);
+/* starfield + moon for night opening (fade in with G.night) */
+var starGeo = new THREE.BufferGeometry();
+var starPos = new Float32Array(420 * 3);
+for (var sti = 0; sti < 420; sti++) {
+  var sth = rand(0, Math.PI * 2), sph2 = rand(0.12, 1.35), sr = 105;
+  starPos[sti * 3] = Math.cos(sth) * Math.cos(sph2) * sr;
+  starPos[sti * 3 + 1] = Math.sin(sph2) * sr * 0.62 + 4;
+  starPos[sti * 3 + 2] = Math.sin(sth) * Math.cos(sph2) * sr;
+}
+starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+var starMat = new THREE.PointsMaterial({ color: 0xfff6d8, size: 2.2, sizeAttenuation: false,
+  transparent: true, opacity: 0, fog: false, depthWrite: false });
+var starField = new THREE.Points(starGeo, starMat);
+starField.frustumCulled = false;
+scene.add(starField);
+var moonMat = new THREE.MeshBasicMaterial({ color: 0xfff3c9, transparent: true, opacity: 0, fog: false });
+var moon = new THREE.Mesh(new THREE.SphereGeometry(4.2, 18, 14), moonMat);
+moon.position.set(-46, 44, -72);
+scene.add(moon);
 
 function mat(hex, rough) {
   return new THREE.MeshStandardMaterial({ color: hex, roughness: rough == null ? 0.62 : rough, metalness: 0.02, flatShading: false });
@@ -966,7 +1195,8 @@ function textSign(text, w, h, bg, fg) {
   tex.colorSpace = THREE.SRGBColorSpace;
   var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.12),
     [mat(0x8a5a7a, 0.7), mat(0x8a5a7a, 0.7), mat(0x8a5a7a, 0.7), mat(0x8a5a7a, 0.7),
-     new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 }), mat(0x8a5a7a, 0.7)]);
+     new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 }),
+     new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 })]);
   m.castShadow = true;
   m.material.forEach(function (mm) { mm.userData.keep = true; });
   return m;
@@ -998,11 +1228,12 @@ function scatterFlowers(parent, count, rMin, rMax, avoidPath) {
     st.castShadow = false; parent.add(st);
   }
 }
+var cloudMats = [];
 function makeClouds(parent) {
   var list = [];
   for (var i = 0; i < 6; i++) {
     var cloud = new THREE.Group();
-    var cm = mat(0xffffff, 1); cm.userData.keep = true;
+    var cm = mat(0xffffff, 1); cm.userData.keep = true; cloudMats.push(cm);
     [[0, 0, 0, 0.85], [0.8, -0.12, 0.1, 0.6], [-0.8, -0.15, -0.05, 0.55], [0.25, 0.28, -0.1, 0.55]].forEach(function (p) {
       var s = new THREE.Mesh(new THREE.IcosahedronGeometry(p[3], 0), cm);
       s.position.set(p[0], p[1], p[2]); s.scale.y = 0.62; cloud.add(s);
@@ -1146,7 +1377,8 @@ booth.position.set(3.4, 0, 11.6); booth.rotation.y = -0.25;
 envHub.add(booth);
 
 /* ---- decor slots (bought items appear in the hub) ---- */
-var decorSlots = { flower: [], balloon: [], bench: [], lamp: [] };
+var decorSlots = { flower: [], balloon: [], bench: [], lamp: [], fountain: [], foodstall: [], photospot: [], ballooncart: [] };
+var animatedDecor = [];
 var lampGlows = [];
 function makeFlowerBed() {
   var g = new THREE.Group();
@@ -1198,13 +1430,79 @@ function makeLamp() {
   lampGlows.push(globeMat);
   return g;
 }
+function makeFountain() {
+  var g = new THREE.Group();
+  g.add(cyl(1.05, 1.2, 0.45, 16, 0xbfe8f7, 0, 0.22, 0, 0.5));
+  g.add(cyl(0.95, 0.95, 0.12, 16, 0x6fd3f2, 0, 0.46, 0, 0.25));
+  g.add(cyl(0.16, 0.24, 0.85, 10, CREAM, 0, 0.8, 0, 0.5));
+  g.add(cyl(0.55, 0.35, 0.2, 12, 0xbfe8f7, 0, 1.28, 0, 0.5));
+  var jet = cone(0.3, 0.85, 10, 0x9fe0ff, 0, 1.75, 0, 0.25);
+  jet.material = new THREE.MeshStandardMaterial({ color: 0x9fe0ff, transparent: true, opacity: 0.75, roughness: 0.2 });
+  jet.material.userData.keep = true;
+  g.add(jet);
+  var star = starMesh(0.24, GOLD); star.position.y = 2.3; g.add(star);
+  g.userData.anim = "fountain"; g.userData.animPart = jet; g.userData.animPart2 = star;
+  return g;
+}
+function makeFoodStall() {
+  var g = new THREE.Group();
+  g.add(box(1.7, 0.95, 0.95, 0xffc93e, 0, 0.48, 0, 0.6));
+  g.add(box(1.85, 0.14, 1.1, CREAM, 0, 1.0, 0, 0.55));
+  [-0.8, 0.8].forEach(function (x) { g.add(cyl(0.06, 0.06, 1.15, 7, 0x8a5a7a, x, 1.6, 0.42, 0.6)); });
+  var awning = new THREE.Group(); awning.position.set(0, 2.2, 0.18); awning.rotation.x = 0.32; g.add(awning);
+  for (var i = 0; i < 5; i++) {
+    awning.add(box(0.42, 0.07, 1.25, i % 2 ? CREAM : 0xe0508a, -0.84 + i * 0.42, 0, 0, 0.65));
+  }
+  for (var p = 0; p < 6; p++) {
+    g.add(sph(0.13, 0xfff6e0, -0.55 + (p % 3) * 0.5, 1.18, -0.15 + Math.floor(p / 3) * 0.35, 8));
+  }
+  var sign = textSign("POPCORN", 1.3, 0.34, "#fff3da", "#c2447f");
+  sign.position.set(0, 1.62, 0.52); g.add(sign);
+  g.userData.anim = "stall"; g.userData.animPart = awning;
+  return g;
+}
+function makePhotoSpot() {
+  var g = new THREE.Group();
+  [-0.95, 0.95].forEach(function (x) { g.add(cyl(0.09, 0.12, 2.3, 8, PINK, x, 1.15, 0, 0.55)); });
+  g.add(box(2.15, 0.22, 0.16, GOLD, 0, 2.32, 0, 0.45));
+  g.add(box(2.15, 0.18, 0.16, PINK, 0, 0.14, 0, 0.55));
+  var star = starMesh(0.42, GOLD); star.position.set(0, 2.75, 0); g.add(star);
+  [-0.95, 0.95].forEach(function (x) { g.add(sph(0.17, 0xff8fb8, x, 2.32, 0, 9)); });
+  g.userData.anim = "photo"; g.userData.animPart = star;
+  return g;
+}
+function makeBalloonCart() {
+  var g = new THREE.Group();
+  g.add(box(1.35, 0.75, 0.85, 0x4db8f0, 0, 0.68, 0, 0.55));
+  g.add(box(1.5, 0.12, 0.98, CREAM, 0, 1.1, 0, 0.55));
+  [-0.5, 0.5].forEach(function (x) {
+    var w = cyl(0.3, 0.3, 0.1, 12, 0x33303a, x, 0.3, 0.48, 0.5);
+    w.rotation.x = Math.PI / 2; g.add(w);
+    var w2 = cyl(0.3, 0.3, 0.1, 12, 0x33303a, x, 0.3, -0.48, 0.5);
+    w2.rotation.x = Math.PI / 2; g.add(w2);
+  });
+  var bunch = new THREE.Group(); bunch.position.y = 1.15; g.add(bunch);
+  var cols = [0xff7fb0, 0xffc93e, 0x4fd8b4, 0xa678f0, 0xff8a5c, 0x4db8f0];
+  for (var i = 0; i < 6; i++) {
+    var a = (i / 6) * Math.PI * 2;
+    var b = sph(0.3, cols[i], Math.cos(a) * 0.42, 1.25 + (i % 2) * 0.4, Math.sin(a) * 0.42, 10);
+    b.scale.y = 1.18; bunch.add(b);
+  }
+  g.userData.anim = "ballooncart"; g.userData.animPart = bunch;
+  return g;
+}
 var DECOR_SLOTS = {
   flower:  [[-2.6, -9.6], [2.6, -9.6], [-2.6, 10.2], [2.6, 6.2], [-8.9, -6.4], [8.9, 7.6]],
   balloon: [[-2.9, 11.4], [2.9, -6.2], [-9.2, 6.8], [9.2, -1.4]],
   bench:   [[-2.4, -1.6], [2.4, 1.8], [-2.4, 8.6], [2.4, -8.8]],
-  lamp:    [[-1.9, -5.6], [1.9, -5.6], [-1.9, 0.4], [1.9, 0.4], [-1.9, 6.4], [1.9, 10.6]]
+  lamp:    [[-1.9, -5.6], [1.9, -5.6], [-1.9, 0.4], [1.9, 0.4], [-1.9, 6.4], [1.9, 10.6]],
+  fountain: [[-3.4, 0.1], [3.4, 0.1]],
+  foodstall: [[-2.95, -6.9], [2.95, 8.9], [-8.9, 1.9]],
+  photospot: [[-2.95, 9.9], [2.95, -9.9]],
+  ballooncart: [[3.15, 11.2], [-3.15, -8.7], [8.9, 6.5]]
 };
-var DECOR_BUILDERS = { flower: makeFlowerBed, balloon: makeBalloons, bench: makeBench, lamp: makeLamp };
+var DECOR_BUILDERS = { flower: makeFlowerBed, balloon: makeBalloons, bench: makeBench, lamp: makeLamp,
+  fountain: makeFountain, foodstall: makeFoodStall, photospot: makePhotoSpot, ballooncart: makeBalloonCart };
 Object.keys(DECOR_SLOTS).forEach(function (id) {
   DECOR_SLOTS[id].forEach(function (pos, i) {
     var obj = DECOR_BUILDERS[id]();
@@ -1213,6 +1511,7 @@ Object.keys(DECOR_SLOTS).forEach(function (id) {
     obj.visible = false;
     envHub.add(obj);
     decorSlots[id].push(obj);
+    if (obj.userData.anim) animatedDecor.push(obj);
   });
 });
 
@@ -1312,6 +1611,46 @@ for (var hI = 0; hI < 10; hI++) {
   scene.add(hg);
   hubVisitors.push({ g: hg, arms: hg.userData.arms, phase: rand(0, 6.28), target: null, wait: rand(0, 2), speed: rand(0.85, 1.25) });
 }
+
+/* ---- riders: visitors actually aboard opened rides in the hub ---- */
+function makeRider(i) {
+  var vg = new THREE.Group();
+  var vc = VIS_COLS[(i * 3 + 1) % VIS_COLS.length];
+  var bodyV = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.4, 4, 10), mat(vc, 0.7));
+  bodyV.position.y = 0.55; bodyV.castShadow = true; vg.add(bodyV);
+  vg.add(sph(0.21, SKIN[i % 4], 0, 1.12, 0, 10));
+  var hairV = sph(0.22, [0x5a4030, 0x33303a, 0xa8743e, 0xe8c88a][i % 4], 0, 1.2, -0.03, 10);
+  hairV.scale.y = 0.72; vg.add(hairV);
+  var arms = [];
+  [-1, 1].forEach(function (side) {
+    var armPivot = new THREE.Group();
+    armPivot.position.set(side * 0.26, 0.82, 0);
+    var arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.28, 3, 8), mat(vc, 0.7));
+    arm.position.y = -0.2; arm.castShadow = true;
+    armPivot.add(arm);
+    vg.add(armPivot); arms.push(armPivot);
+  });
+  vg.userData.arms = arms;
+  vg.scale.setScalar(0.52);
+  return vg;
+}
+var riders = [];
+for (var rdI = 0; rdI < 12; rdI++) {
+  var rg = makeRider(rdI);
+  rg.visible = false;
+  scene.add(rg);
+  riders.push({ g: rg, arms: rg.userData.arms, rideIdx: Math.floor(rdI / 2), slot: rdI % 2,
+                a: rdI * 1.7, phase: rand(0, 6.28) });
+}
+/* photo visitor near the entrance */
+var photoVisitor = makeVisitor(7);
+photoVisitor.position.set(-2.3, 0.08, 10.4);
+photoVisitor.rotation.y = 0.5;
+photoVisitor.scale.setScalar(0.92);
+scene.add(photoVisitor);
+var photoCam = box(0.34, 0.22, 0.16, 0x33303a, 0, 1.18, 0.34, 0.4);
+photoVisitor.add(photoCam);
+var photoFlashAt = 4;
 
 /* ============================== particles ============================== */
 function softTexture() {
@@ -1499,7 +1838,7 @@ function addDirt(ride, parent, pos, normal, size) {
 }
 function dirtOnCylinder(ride, parent, count, radius, yMin, yMax, sizeMin, sizeMax, angleRange) {
   for (var i = 0; i < count; i++) {
-    var a = rand(-(angleRange || 2.3), angleRange || 2.3);
+    var a = rand(-(angleRange || Math.PI), angleRange || Math.PI);
     addDirt(ride, parent,
       new THREE.Vector3(Math.sin(a) * radius, rand(yMin, yMax), Math.cos(a) * radius),
       new THREE.Vector3(Math.sin(a), 0, Math.cos(a)), rand(sizeMin, sizeMax));
@@ -1516,7 +1855,7 @@ function dirtOnDisc(ride, parent, count, rMin, rMax, y, sizeMin, sizeMax) {
 function dirtOnCone(ride, parent, count, rBase, rTop, yBase, yTop, sizeMin, sizeMax) {
   var slope = Math.atan2(yTop - yBase, rBase - rTop);
   for (var i = 0; i < count; i++) {
-    var a = rand(-2.35, 2.35), t = rand(0.1, 0.92);
+    var a = rand(-Math.PI, Math.PI), t = rand(0.1, 0.92);
     var r = lerp(rBase, rTop, t), y = lerp(yBase, yTop, t);
     var n = new THREE.Vector3(Math.sin(a) * Math.cos(slope), Math.sin(slope), Math.cos(a) * Math.cos(slope)).normalize();
     var pos = new THREE.Vector3(Math.sin(a) * r, y, Math.cos(a) * r).add(n.clone().multiplyScalar(0.035));
@@ -1524,10 +1863,11 @@ function dirtOnCone(ride, parent, count, rBase, rTop, yBase, yTop, sizeMin, size
   }
 }
 function dirtOnBoxFront(ride, parent, count, w, yMin, yMax, z, sizeMin, sizeMax) {
+  var nz = z < 0 ? -1 : 1;
   for (var i = 0; i < count; i++) {
     addDirt(ride, parent,
       new THREE.Vector3(rand(-w / 2, w / 2), rand(yMin, yMax), z),
-      new THREE.Vector3(0, 0, 1), rand(sizeMin, sizeMax));
+      new THREE.Vector3(0, 0, nz), rand(sizeMin, sizeMax));
   }
 }
 function paintable(ride, mesh, syncList) {
@@ -1725,7 +2065,7 @@ function buildCarousel(ride) {
   dirtOnCylinder(ride, roofGroup, 9, ROOF_R - 0.02, ROOF_Y - ROOF_H / 2 - 0.24, ROOF_Y - ROOF_H / 2, 0.2, 0.34);
   dirtOnCylinder(ride, g, 9, PLAT_R + 0.09, 0.14, 0.46, 0.2, 0.4);
   dirtOnDisc(ride, spin, 13, 1.15, 3.05, PLAT_Y + 0.015, 0.2, 0.38);
-  dirtOnCylinder(ride, spin, 11, 0.9, PLAT_Y + 0.25, PLAT_Y + 2.9, 0.2, 0.4, 2.4);
+  dirtOnCylinder(ride, spin, 11, 0.9, PLAT_Y + 0.25, PLAT_Y + 2.9, 0.2, 0.4);
   horses.forEach(function (h) {
     for (var n = 0; n < 3; n++) {
       var out = new THREE.Vector3(h.position.x, 0, h.position.z).normalize();
@@ -1874,7 +2214,7 @@ function buildTeacups(ride) {
   dirtOnCylinder(ride, teapot, 14, 1.04, 0.55, 1.7, 0.2, 0.38);
   cups.forEach(function (cup) {
     for (var n = 0; n < 6; n++) {
-      var a = rand(-2.2, 2.2);
+      var a = rand(-Math.PI, Math.PI);
       var local = new THREE.Vector3(Math.sin(a) * 0.62, rand(0.2, 0.8), Math.cos(a) * 0.62);
       addDirt(ride, cup, local, new THREE.Vector3(Math.sin(a), 0.1, Math.cos(a)), rand(0.15, 0.28));
     }
@@ -2003,26 +2343,36 @@ function buildFerris(ride) {
     b.mesh.position.set(Math.cos(a) * WHEEL_R, Math.sin(a) * WHEEL_R, 0.55);
   });
   bulbRing(ride, g, 2.75, 0.45, 20, 1);
+  // back rim bulbs + back hub star so the wheel is finished from behind
+  for (var bb = 0; bb < 32; bb++) {
+    var ba = (bb / 32) * Math.PI * 2;
+    addBulb(ride, wheel, Math.cos(ba) * WHEEL_R, Math.sin(ba) * WHEEL_R, -0.55, 3, bb);
+  }
+  var backStar = makeStar();
+  backStar.position.set(0, 0, -0.72); backStar.rotation.y = Math.PI;
+  wheel.add(backStar);
 
   dirtOnDisc(ride, g, 10, 0.6, 2.4, 0.615, 0.2, 0.36);
   dirtOnCylinder(ride, g, 10, 2.85, 0.06, 0.36, 0.2, 0.34);
   gondolas.forEach(function (gond) {
     for (var n = 0; n < 5; n++) {
+      var backSide = n >= 3;
       addDirt(ride, gond,
-        new THREE.Vector3(rand(-0.4, 0.4), rand(-1.3, -0.65), 0.44),
-        new THREE.Vector3(0, 0, 1), rand(0.15, 0.27));
+        new THREE.Vector3(rand(-0.4, 0.4), rand(-1.3, -0.65), backSide ? -0.44 : 0.44),
+        new THREE.Vector3(0, 0, backSide ? -1 : 1), rand(0.15, 0.27));
     }
   });
   for (var di = 0; di < 16; di++) {
-    var da = rand(-2.2, 2.2);
+    var da = rand(-2.2, 2.2), dBack = di >= 10;
     addDirt(ride, g,
-      new THREE.Vector3(Math.sin(da) * rand(0.8, 2.0), rand(0.8, 4.2), 0.62),
-      new THREE.Vector3(0, 0, 1), rand(0.18, 0.34));
+      new THREE.Vector3(Math.sin(da) * rand(0.8, 2.0), rand(0.8, 4.2), dBack ? -0.62 : 0.62),
+      new THREE.Vector3(0, 0, dBack ? -1 : 1), rand(0.18, 0.34));
   }
   for (var mi2 = 0; mi2 < 8; mi2++) {
     addDirt(ride, g, new THREE.Vector3(rand(1.0, 2.1), rand(0.5, 1.25), 1.48),
       new THREE.Vector3(0, 0, 1), rand(0.16, 0.3));
   }
+  dirtOnBoxFront(ride, g, 6, 1.1, 0.5, 1.25, 0.32, 0.16, 0.3); // motor box sides/back area
 
   var gondPart = addPart(ride, "gondola", function (register) {
     var gd = makeGondola(EMPTY_GOND);
@@ -2228,12 +2578,15 @@ function buildTrain(ride) {
 
   dirtOnDisc(ride, g, 16, TRACK_R - 0.7, TRACK_R + 0.75, 0.37, 0.2, 0.36);
   dirtOnCylinder(ride, loco, 12, 0.46, 0.8, 1.45, 0.16, 0.3);
-  dirtOnBoxFront(ride, loco, 8, 0.8, 0.85, 1.7, 0.5, 0.15, 0.28);
+  dirtOnBoxFront(ride, loco, 6, 0.8, 0.85, 1.7, 0.5, 0.15, 0.28);
+  dirtOnBoxFront(ride, loco, 6, 0.8, 0.85, 1.7, -0.5, 0.15, 0.28);
   cars.forEach(function (car) {
-    dirtOnBoxFront(ride, car, 9, 1.3, 0.8, 1.5, 0.47, 0.16, 0.3);
+    dirtOnBoxFront(ride, car, 7, 1.3, 0.8, 1.5, 0.47, 0.16, 0.3);
+    dirtOnBoxFront(ride, car, 7, 1.3, 0.8, 1.5, -0.47, 0.16, 0.3);
     dirtOnDisc(ride, car, 4, 0.2, 0.6, 1.7, 0.15, 0.26);
   });
-  dirtOnBoxFront(ride, station, 7, 2.4, 0.45, 0.7, 0.58, 0.16, 0.3);
+  dirtOnBoxFront(ride, station, 5, 2.4, 0.45, 0.7, 0.58, 0.16, 0.3);
+  dirtOnBoxFront(ride, station, 5, 2.4, 0.45, 0.7, -0.58, 0.16, 0.3);
   dirtOnDisc(ride, g, 10, 0.4, 1.9, 0.37, 0.18, 0.32);
 
   var wheelPart = addPart(ride, "wheel", function () { return makeWheel(0.34); },
@@ -2300,7 +2653,7 @@ function buildHaunted(ride) {
   var wallFront = box(4.3, 2.9, 0.25, 0xb8a8e8, 0, 1.45, 1.45, 0.75);
   house.add(wallFront); paintable(ride, wallFront);
   var wallBack = box(4.3, 2.9, 0.25, 0xa898d8, 0, 1.45, -1.45, 0.75);
-  house.add(wallBack);
+  house.add(wallBack); paintable(ride, wallBack);
   [-2.05, 2.05].forEach(function (x) {
     var side = box(0.25, 2.9, 2.7, 0xa898d8, x, 1.45, 0, 0.75);
     house.add(side); paintable(ride, side);
@@ -2352,6 +2705,28 @@ function buildHaunted(ride) {
   var towerWin = makeWindow(0.55, 0.75);
   towerWin.position.set(0, 3.1, 0.92);
   tower.add(towerWin);
+  var towerWinBack = makeWindow(0.55, 0.75);
+  towerWinBack.position.set(0, 2.2, -0.92); towerWinBack.rotation.y = Math.PI;
+  tower.add(towerWinBack);
+  // finished back facade: windows, a back door and a gable, so orbiting behind is rewarding
+  [[-1.45, 2.0], [1.45, 2.0], [0, 2.35]].forEach(function (p) {
+    var bw = makeWindow(0.72, 0.95);
+    bw.position.set(p[0], p[1], -1.6); bw.rotation.y = Math.PI;
+    house.add(bw);
+  });
+  var backDoor = box(0.95, 1.8, 0.12, 0x8a6ad8, -0.95, 0.98, -1.6, 0.6);
+  house.add(backDoor);
+  house.add(sph(0.08, GOLD, -0.62, 0.95, -1.7, 8));
+  var backGable = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 2.15, 1.55, 3, 1), mat(0xa898d8, 0.75));
+  backGable.rotation.x = Math.PI / 2; backGable.rotation.y = Math.PI;
+  backGable.scale.set(1, 1, 0.18);
+  backGable.position.set(0, 3.62, -1.42);
+  backGable.castShadow = true;
+  house.add(backGable);
+  for (var rbi = 0; rbi < 11; rbi++) {
+    var rbx = -2.1 + rbi * 0.42;
+    addBulb(ride, house, rbx, 4.42 - Math.abs(rbx) * 0.72, -1.78, 2, rbi);
+  }
   // ghost window (fault): upper center, little ghost peeks out
   var ghostWin = makeWindow(0.8, 1.05);
   ghostWin.position.set(0, 2.15, 1.6);
@@ -2423,7 +2798,8 @@ function buildHaunted(ride) {
     addBulb(ride, house, bx, by - 0.35, 1.78, 1, bi);
   }
 
-  dirtOnBoxFront(ride, house, 26, 4.1, 0.3, 2.8, 1.6, 0.22, 0.42);
+  dirtOnBoxFront(ride, house, 18, 4.1, 0.3, 2.8, 1.6, 0.22, 0.42);
+  dirtOnBoxFront(ride, house, 14, 4.1, 0.3, 2.8, -1.6, 0.22, 0.42);
   dirtOnCylinder(ride, tower, 12, 0.98, 0.4, 3.7, 0.18, 0.34);
   dirtOnCone(ride, house, 14, 2.5, 0.4, 2.95, 4.35, 0.2, 0.38);
   dirtOnDisc(ride, g, 12, 1.2, 3.4, 0.37, 0.2, 0.36);
@@ -2579,9 +2955,10 @@ function buildSwings(ride) {
   dirtOnCylinder(ride, g, 9, 3.32, 0.06, 0.36, 0.2, 0.36);
   swings.forEach(function (unit) {
     for (var n = 0; n < 3; n++) {
+      var seatBack = n === 2;
       addDirt(ride, unit.userData.seat,
-        new THREE.Vector3(rand(-0.26, 0.26), rand(0.05, 0.5), 0.28),
-        new THREE.Vector3(0, 0, 1), rand(0.13, 0.22));
+        new THREE.Vector3(rand(-0.26, 0.26), rand(0.05, 0.5), seatBack ? -0.3 : 0.28),
+        new THREE.Vector3(0, 0, seatBack ? -1 : 1), rand(0.13, 0.22));
     }
   });
 
@@ -2653,17 +3030,70 @@ for (var rI = 0; rI < 6; rI++) {
   RIDES.push(rideObj);
 }
 
+/* ---- ride upgrades: Lv1 festival flags, Lv2 star finial + light ring (optional spend) ---- */
+RIDES.forEach(function (ride) {
+  var up = new THREE.Group();
+  var flags = new THREE.Group();
+  var flagCols = [0xff7fb0, 0xffc93e, 0x4fd8b4, 0x4db8f0, 0xa678f0, 0xff8a5c];
+  for (var fi = 0; fi < 14; fi++) {
+    var fa = (fi / 14) * Math.PI * 2;
+    var pole = cyl(0.035, 0.035, 1.05, 6, 0xfff6e6, Math.sin(fa) * 3.6, 0.52, Math.cos(fa) * 3.6, 0.7);
+    pole.userData.isHit = true; pole.castShadow = false;
+    flags.add(pole);
+    var flag = box(0.44, 0.26, 0.04, flagCols[fi % 6], Math.sin(fa) * 3.6, 0.98, Math.cos(fa) * 3.6, 0.65);
+    flag.rotation.y = fa + 0.5;
+    flag.userData.isHit = true; flag.castShadow = false;
+    flags.add(flag);
+  }
+  flags.visible = false;
+  up.add(flags);
+  var finial = starMesh(0.5, GOLD);
+  finial.position.set(0, ride.def.labelH + 0.75, 0);
+  finial.traverse(function (o) { o.userData.isHit = true; });
+  finial.visible = false;
+  up.add(finial);
+  ride.group.add(up);
+  ride.upFlags = flags;
+  ride.upFinial = finial;
+  ride.upBulbs = [];
+  for (var bi = 0; bi < 16; bi++) {
+    var ba = (bi / 16) * Math.PI * 2;
+    var rec = addBulb(ride, up, Math.sin(ba) * 3.6, 1.12, Math.cos(ba) * 3.6, 9, bi);
+    rec.mesh.visible = false;
+    rec.mesh.userData.isHit = true;
+    ride.upBulbs.push(rec);
+  }
+  ride.fxMul = 1;
+  ride.fxPattern = 0;
+});
+function applyUpgrades() {
+  RIDES.forEach(function (ride, i) {
+    var lv = G.upgrades[i] || 0;
+    if (ride.upFlags) ride.upFlags.visible = lv >= 1;
+    if (ride.upFinial) ride.upFinial.visible = lv >= 2;
+    if (ride.upBulbs) ride.upBulbs.forEach(function (b) { b.mesh.visible = lv >= 2; });
+  });
+}
+function upgradeCost(idx) {
+  var lv = G.upgrades[idx] || 0;
+  if (lv >= 2) return null;
+  return lv === 0 ? 120 + idx * 40 : 240 + idx * 80;
+}
+function rideRate(idx) { return RIDE_DEFS[idx].rate + (G.upgrades[idx] || 0) * 2; }
+
 /* ============================== game state & save ============================== */
 var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var G = {
   mode: "hub", coins: 100,
   opened: [false, false, false, false, false, false],
   unlocked: [true, true, false, false, false, false],
-  decor: { flower: 0, balloon: 0, bench: 0, lamp: 0 },
+  decor: { flower: 0, balloon: 0, bench: 0, lamp: 0, fountain: 0, foodstall: 0, photospot: 0, ballooncart: 0 },
   festivalDone: false, storySeen: false,
   stars: [0, 0, 0, 0, 0, 0], bestTime: [0, 0, 0, 0, 0, 0],
   replayCount: [0, 0, 0, 0, 0, 0], completions: {},
-  nightMode: false, selectedRide: 0,
+  nightMode: false, selectedRide: 0, difficulty: "normal",
+  upgrades: [0, 0, 0, 0, 0, 0], achievements: {}, paintUsed: [], camHintSeen: false,
+  stats: { catPets: 0, nightToggles: 0, interactions: 0, photos: 0 },
   hubTab: "park", night: 0, nightTarget: 0, incomeTimers: [0, 0, 0, 0, 0, 0]
 };
 /* RepairSession state machine: inspect -> clean(wash) -> repair -> paint -> test -> complete(opening) */
@@ -2719,7 +3149,9 @@ function hideSaveWarn() {
 }
 function persist() {
   var data = {
-    version: 2,
+    version: 3,
+    difficulty: G.difficulty, upgrades: G.upgrades, achievements: G.achievements,
+    paintUsed: G.paintUsed, camHintSeen: G.camHintSeen, stats: G.stats,
     coins: G.coins, opened: G.opened, unlocked: G.unlocked, decor: G.decor,
     festivalDone: G.festivalDone, storySeen: G.storySeen,
     stars: G.stars, bestTime: G.bestTime, replayCount: G.replayCount,
@@ -2782,12 +3214,60 @@ function popularity() {
   thresholds.forEach(function (th, i) { if (pts >= th) lv = i + 1; });
   return { pts: pts, lv: lv };
 }
-function nightUnlocked() { return G.festivalDone || G.opened.filter(Boolean).length >= 3; }
+function nightUnlocked() { return G.festivalDone || G.opened.some(Boolean); }
 function totalRate() {
   var sum = 0;
-  RIDES.forEach(function (r, i) { if (G.opened[i]) sum += r.def.rate; });
+  RIDES.forEach(function (r, i) { if (G.opened[i]) sum += rideRate(i); });
   return sum;
 }
+
+/* ============================== achievements & collection ============================== */
+var ACHIEVEMENTS = [
+  { id: "firstOpen", ico: "🐣", reward: 50, en: "First grand opening", zh: "首次盛大開幕",
+    test: function () { return G.opened.some(Boolean); } },
+  { id: "threeStar", ico: "⭐", reward: 100, en: "Three-star restoration", zh: "三星修復",
+    test: function () { return G.stars.some(function (x) { return x >= 3; }); } },
+  { id: "nightOwl", ico: "🌙", reward: 60, en: "Night opening", zh: "夜間營業",
+    test: function () { return G.stats.nightToggles > 0; } },
+  { id: "festival", ico: "🎆", reward: 150, en: "Starlight Festival held", zh: "舉辦星光祭典",
+    test: function () { return G.festivalDone; } },
+  { id: "collector", ico: "🎈", reward: 80, en: "4 decor types placed", zh: "擺放 4 種裝飾",
+    test: function () { return Object.keys(G.decor).filter(function (k) { return G.decor[k] > 0; }).length >= 4; } },
+  { id: "painter", ico: "🎨", reward: 80, en: "6 paint colours used", zh: "使用 6 種油漆色",
+    test: function () { return G.paintUsed.length >= 6; } },
+  { id: "catFriend", ico: "🐱", reward: 60, en: "Pet Star 5 times", zh: "摸星星 5 次",
+    test: function () { return G.stats.catPets >= 5; } },
+  { id: "upgrader", ico: "⬆️", reward: 100, en: "Upgrade a ride to Lv.2", zh: "把一座設施升級到 Lv.2",
+    test: function () { return G.upgrades.some(function (x) { return x >= 2; }); } },
+  { id: "explorer", ico: "🧭", reward: 50, en: "Orbit the park (camera presets)", zh: "環繞樂園（使用視角預設）",
+    test: function () { return (G.stats.orbits || 0) >= 3; } }
+];
+function checkAchievements() {
+  var newly = [];
+  ACHIEVEMENTS.forEach(function (a) {
+    if (!G.achievements[a.id] && a.test()) {
+      G.achievements[a.id] = "unlocked";
+      newly.push(a);
+    }
+  });
+  if (newly.length) {
+    persist();
+    var a0 = newly[0];
+    toast(T("🏆 Achievement: " + a0.en + " — claim 🪙" + a0.reward + " in Decor",
+            "🏆 成就達成：" + a0.zh + "——到裝飾頁領取 🪙" + a0.reward));
+    sfxChime();
+    if (G.hubTab === "decor") renderHubPanel();
+  }
+  return newly.length;
+}
+var OUTFITS = [
+  { ico: "🧢", en: "Sunny Cap", zh: "晴天帽", test: function () { return G.opened.filter(Boolean).length >= 1; } },
+  { ico: "🎩", en: "Ringmaster Hat", zh: "馬戲團帽", test: function () { return G.opened.filter(Boolean).length >= 2; } },
+  { ico: "👒", en: "Garden Bonnet", zh: "花園帽", test: function () { return G.opened.filter(Boolean).length >= 3; } },
+  { ico: "🌙", en: "Moonlight Hood", zh: "月光兜帽", test: function () { return G.stats.nightToggles > 0; } },
+  { ico: "👑", en: "Festival Crown", zh: "祭典皇冠", test: function () { return G.festivalDone; } },
+  { ico: "⭐", en: "Star Keeper Coat", zh: "星光園長外套", test: function () { return G.stars.reduce(function (a, b) { return a + b; }, 0) >= 12; } }
+];
 
 /* ============================== daily quests ============================== */
 var QUEST_DEFS = {
@@ -2797,7 +3277,13 @@ var QUEST_DEFS = {
   paint:     { goal: 3,  reward: 70,  en: "Paint 3 panels {color}", zh: "用{color}漆 3 塊面板" },
   open:      { goal: 1,  reward: 100, en: "Hold a grand opening", zh: "舉辦一次盛大開幕" },
   tickets:   { goal: 30, reward: 50,  en: "Earn 30 ticket coins", zh: "賺取 30 枚門票金幣" },
-  fix:       { goal: 1,  reward: 80,  en: "Pass a test run", zh: "通過一次試車" }
+  fix:       { goal: 1,  reward: 80,  en: "Pass a test run", zh: "通過一次試車" },
+  night:     { goal: 1,  reward: 70,  en: "Open at night (moon button 🌙)", zh: "開啟夜間營業（月亮鈕 🌙）" },
+  replay:    { goal: 1,  reward: 90,  en: "Complete a replay commission", zh: "完成一次重玩委託" },
+  upgrade:   { goal: 1,  reward: 90,  en: "Upgrade any ride", zh: "升級任一座設施" },
+  decor:     { goal: 1,  reward: 70,  en: "Place a new decoration", zh: "擺放一件新裝飾" },
+  cat:       { goal: 2,  reward: 50,  en: "Pet Star the cat twice", zh: "摸園貓星星兩次" },
+  orbit:     { goal: 3,  reward: 50,  en: "Orbit the camera (drag background / presets)", zh: "環繞視角（拖背景／視角預設）" }
 };
 function todayStr() {
   var d = new Date();
@@ -2807,7 +3293,8 @@ function genQuests() {
   var seed = 0, ds = todayStr();
   for (var i = 0; i < ds.length; i++) seed = (seed * 31 + ds.charCodeAt(i)) | 0;
   var rng = mulberry(seed);
-  var pool = ["inspect", "wash", "repair", "paint", "open", "tickets", "fix"];
+  var pool = ["inspect", "wash", "repair", "paint", "open", "tickets", "fix", "cat", "orbit"];
+  if (G.opened.some(Boolean)) pool.push("night", "replay", "upgrade", "decor");
   var list = [];
   while (list.length < 3 && pool.length) {
     var pick = pool.splice(Math.floor(rng() * pool.length), 1)[0];
@@ -2891,6 +3378,13 @@ function refreshTopBar() {
   el.popPill.style.display = G.mode === "ride" ? "none" : "flex";
   el.backBtn.style.display = G.mode === "ride" && chapter.stage !== "opening" ? "flex" : "none";
   el.festBtn.style.display = G.mode === "hub" && G.festivalDone ? "flex" : "none";
+  var nightBtn = document.getElementById("camNightBtn");
+  if (nightBtn) {
+    nightBtn.className = (G.mode === "hub" && nightUnlocked()) ? "avail" + (G.nightMode ? " on" : "") : "";
+    nightBtn.id = "camNightBtn";
+    nightBtn.textContent = G.nightMode ? "☀️" : "🌙";
+  }
+  stageEl.setAttribute("data-mode", G.mode);
   el.langBtn.textContent = lang === "zh" ? "EN" : "繁中";
   el.muteBtn.textContent = muted ? "🔇" : "🔊";
 }
@@ -2952,7 +3446,7 @@ function renderDrawer() {
   el.drawerName.textContent = T(def.nameEn, def.nameZh) + (G.opened[idx] && G.stars[idx] ? "  " + "★".repeat(G.stars[idx]) : "");
   var status;
   if (G.opened[idx]) {
-    status = T("▶ Open · tickets ", "▶ 營業中 · 票款 ") + def.rate + T("/min", "/分鐘") +
+    status = T("▶ Open · tickets ", "▶ 營業中 · 票款 ") + rideRate(idx) + T("/min", "/分鐘") +
       T(" · best ", " · 最佳 ") + fmtTime(G.bestTime[idx]) +
       T(" · replay reward 🪙30–80 (seeded faults)", " · 重玩獎勵 🪙30–80（種子化故障）");
   } else if (!rideAvailable(idx)) {
@@ -2986,7 +3480,85 @@ function renderDrawer() {
     btn.disabled = false;
     btn.textContent = T("▶ Start: diagnose → clean → repair → paint → test", "▶ 開始：診斷→清洗→拆裝→上漆→試車");
   }
+  if (typeof refreshDrawerExtras === "function") refreshDrawerExtras();
 }
+var FX_LABELS = [
+  ["🎵 Music tempo", "🎵 音樂速度"], ["🌀 Spin speed", "🌀 轉速"], ["💡 Light pattern", "💡 燈光圖案"],
+  ["🔔 Whistle!", "🔔 鳴笛！"], ["👻 Ghost peek", "👻 幽靈探頭"], ["🎢 Swing height", "🎢 飛椅高度"]
+];
+function refreshDrawerExtras() {
+  var idx = G.selectedRide;
+  var fxBtn = document.getElementById("drawerFxBtn");
+  var upBtn = document.getElementById("drawerUpBtn");
+  var show = G.mode === "hub" && G.hubTab === "park" && G.opened[idx];
+  fxBtn.style.display = show ? "" : "none";
+  upBtn.style.display = show ? "" : "none";
+  if (!show) return;
+  fxBtn.textContent = T(FX_LABELS[idx][0], FX_LABELS[idx][1]);
+  var cost = upgradeCost(idx), lv = G.upgrades[idx] || 0;
+  upBtn.disabled = cost === null || G.coins < cost;
+  upBtn.innerHTML = cost === null
+    ? T("⬆ MAX Lv.2", "⬆ 升級 MAX")
+    : T("⬆ Upgrade Lv." + (lv + 1) + " 🪙" + cost, "⬆ 升級 Lv." + (lv + 1) + " 🪙" + cost) +
+      "<small>" + T(lv === 0 ? "festival flags · tickets +2/min" : "star finial + light ring · tickets +2/min",
+                    lv === 0 ? "節慶旗幟・票價 +2/分" : "星星冠頂＋燈圈・票價 +2/分") + "</small>";
+}
+function buyUpgrade(idx) {
+  var cost = upgradeCost(idx);
+  if (cost === null) return false;
+  if (G.coins < cost) { sfxBuzz(); toast(T("Not enough coins for the upgrade yet!", "金幣還不夠升級喔！")); return false; }
+  addCoins(-cost, true);
+  G.upgrades[idx]++;
+  applyUpgrades();
+  var def = RIDE_DEFS[idx];
+  burstSparkle(new THREE.Vector3(def.plot[0], def.labelH * def.scale + 0.8, def.plot[1]), 42, 0xffd166);
+  sfxChime(); sfxCoin();
+  toast(T(def.nameEn + " upgraded to Lv." + G.upgrades[idx] + "! Tickets +" + (G.upgrades[idx] * 2) + "/min",
+          def.nameZh + "升級到 Lv." + G.upgrades[idx] + "！票價 +" + (G.upgrades[idx] * 2) + "/分鐘"));
+  questEvent("upgrade", 1);
+  checkAchievements();
+  persist(); renderDrawer(); refreshTopBar();
+  return true;
+}
+function rideInteraction(idx) {
+  var ride = RIDES[idx], def = RIDE_DEFS[idx];
+  G.stats.interactions++;
+  var top = new THREE.Vector3(def.plot[0], def.labelH * def.scale + 0.6, def.plot[1]);
+  if (idx === 0 || idx === 1 || idx === 5) {
+    var steps = [1, 1.55, 0.62];
+    var cur = steps.indexOf(ride.fxMul);
+    ride.fxMul = steps[(cur + 1) % steps.length];
+    ride.speedTarget = 0.55 * ride.fxMul;
+    if (idx === 0 && AC) musicStart(0, Math.round(98 * ride.fxMul));
+    sfxMech(idx, true);
+    toast(T(def.nameEn + " " + (idx === 5 ? "height" : idx === 0 ? "tempo" : "speed") + ": " +
+            (ride.fxMul > 1.2 ? "fast!" : ride.fxMul < 0.8 ? "gentle" : "normal"),
+            def.nameZh + (idx === 5 ? "高度" : idx === 0 ? "音樂速度" : "轉速") + "：" +
+            (ride.fxMul > 1.2 ? "快！" : ride.fxMul < 0.8 ? "溫柔" : "正常")));
+  } else if (idx === 2) {
+    ride.fxPattern = (ride.fxPattern + 1) % 3;
+    sfxChime();
+    toast(T("Ferris lights: " + ["chase", "wave", "rainbow"][ride.fxPattern],
+            "摩天輪燈光：" + ["追逐", "波浪", "彩虹"][ride.fxPattern]));
+  } else if (idx === 3) {
+    sfxWhistle();
+    burstSparkle(top, 18, 0xffffff);
+    toast(T("The little train whistles hello! 🚂", "小火車鳴笛打招呼！🚂"));
+  } else if (idx === 4) {
+    sfxBoo();
+    burstSparkle(top, 26, 0xd8c8ff);
+    toast(T("The little ghost peeks out and waves! 👻", "小幽靈探出頭揮手！👻"));
+  }
+  burstSparkle(top, 14, 0xffd166);
+  checkAchievements();
+  persist();
+}
+document.getElementById("drawerFxBtn").addEventListener("click", function () {
+  audioInit(); rideInteraction(G.selectedRide);
+});
+document.getElementById("drawerUpBtn").addEventListener("click", function () {
+  audioInit(); buyUpgrade(G.selectedRide);
+});
 el.drawerBtn.addEventListener("click", function () {
   audioInit();
   var idx = G.selectedRide, def = RIDE_DEFS[idx];
@@ -3020,6 +3592,30 @@ el.catBubbleClose.addEventListener("click", function () {
   catBubbleDismissed = true;
   el.catBubble.className = ""; el.catBubble.id = "catBubble";
 });
+/* Star the cat: wanders the hub, tappable for pets */
+var catState = { target: null, wait: 1.5 };
+var CAT_LINES = [
+  ["Purr… fresh paint is my favourite perfume.", "呼嚕……新油漆是我最喜歡的香水。"],
+  ["I supervised everything. You're welcome.", "我全程監督了。不用謝。"],
+  ["Drag the background — the park looks great from behind too!", "拖曳背景轉一圈——樂園背面也很好看！"],
+  ["Grandpa hid a snack somewhere. Still searching.", "爺爺在某處藏了零食。我還在找。"],
+  ["When the lights chase at night, I chase them back.", "夜晚燈泡追逐的時候，我會追回去。"]
+];
+function petCat() {
+  audioInit(); sfxMeow();
+  G.stats.catPets++;
+  var cp = cat.position.clone(); cp.y += 1.25;
+  burstSparkle(cp, 20, 0xff8fb8);
+  catState.wait = 0;
+  var def = RIDE_DEFS[G.selectedRide];
+  catState.target = new THREE.Vector3(def.plot[0] + rand(-1.6, 1.6), 0.08, def.plot[1] + 3.4);
+  var line = CAT_LINES[Math.floor(Math.random() * CAT_LINES.length)];
+  catBubbleDismissed = false;
+  setCatBubble(T(line[0], line[1]));
+  questEvent("cat", 1);
+  checkAchievements();
+  persist();
+}
 /* save-failure banner actions */
 document.getElementById("saveRetryBtn").addEventListener("click", function () {
   audioInit();
@@ -3109,7 +3705,7 @@ function applyHubRideState(ride) {
   if (G.opened[i]) {
     setRusty(ride, 0);
     ride.dirt.forEach(function (d) { d.health = 0; d.mesh.visible = false; });
-    ride.speedTarget = G.mode === "festival" ? 1 : 0.55;
+    ride.speedTarget = (G.mode === "festival" ? 1 : 0.55) * (ride.fxMul || 1);
   } else {
     setRusty(ride, 0.55); // faded + local rust patches, never a whole grey model (spec 03/06)
     ride.dirt.forEach(function (d) {
@@ -3123,7 +3719,10 @@ function applyHubRideState(ride) {
 }
 function enterHub() {
   G.mode = "hub";
-  camYaw = 0;
+  setCamAuto(false);
+  dlgQueue = []; dlgDone = null;
+  el.dialogue.className = ""; el.dialogue.id = "dialogue";
+  catState.target = null; catState.wait = 1;
   G.nightTarget = (G.nightMode && nightUnlocked()) ? 1 : 0;
   chapter.ride = null; chapter.idx = -1;
   clearFaultMarkers();
@@ -3188,11 +3787,21 @@ function resetChapter(ride) {
   var rng = mulberry(chapter.seed);
   chapter.rng = rng;
   clearFaultMarkers();
-  chapter.faults = ride.def.faults.map(function (f) {
+  var faultCount = clamp(FAULT_TIER[idx] + diffCfg().faultDelta, 2, 6);
+  var faultPool = ride.def.faults.concat(EXTRA_FAULTS[idx]);
+  if (chapter.replay && G.difficulty === "hard") {
+    // challenge replays shuffle which spots are faulty, back-side spots included
+    faultPool = faultPool.slice();
+    for (var fi2 = faultPool.length - 1; fi2 > 0; fi2--) {
+      var fj = Math.floor(rng() * (fi2 + 1));
+      var ft = faultPool[fi2]; faultPool[fi2] = faultPool[fj]; faultPool[fj] = ft;
+    }
+  }
+  chapter.faults = faultPool.slice(0, faultCount).map(function (f) {
     var pos = new THREE.Vector3(
       f.pos[0] + (chapter.replay ? (rng() - 0.5) * 0.5 : 0),
       f.pos[1] + (chapter.replay ? (rng() - 0.5) * 0.3 : 0),
-      f.pos[2]);
+      f.pos[2] + (chapter.replay ? (rng() - 0.5) * 0.3 : 0));
     return { def: f, pos: pos, found: false, marker: makeFaultMarker(pos) };
   });
   if (chapter.replay) { // shuffle clue order for replay variety
@@ -3241,7 +3850,7 @@ function applyPartRotation(part) {
 function enterRide(idx, replay) {
   var ride = RIDES[idx];
   G.mode = "ride";
-  camYaw = 0;
+  setCamAuto(false);
   G.nightTarget = 0;
   chapter.ride = ride; chapter.idx = idx; chapter.replay = !!replay;
   envHub.visible = false; envRide.visible = true;
@@ -3255,6 +3864,8 @@ function enterRide(idx, replay) {
   ride.group.rotation.y = 0;
   setRusty(ride, 0.55);
   hubVisitors.forEach(function (v) { v.g.visible = false; });
+  riders.forEach(function (r) { r.g.visible = false; });
+  photoVisitor.visible = false;
   cat.position.set(-3.3, 0.05, 4.7); cat.rotation.y = 0.7;
   catBubbleDismissed = false;
   resetChapter(ride);
@@ -3316,13 +3927,14 @@ function refreshChapterUI() {
   el.palette.className = chapter.stage === "paint" ? "on" : "";
   el.palette.id = "palette";
   if (chapter.stage === "inspect") {
-    el.bar.style.width = (chapter.foundCount / 3 * 100) + "%";
-    el.barLabel.textContent = T("Faults found " + chapter.foundCount + " / 3 — tap the odd sound/light spots",
-                                "已找出故障 " + chapter.foundCount + " / 3 — 點按異常聲光部位");
+    el.bar.style.width = (chapter.foundCount / chapter.faults.length * 100) + "%";
+    el.barLabel.textContent = T("Faults found " + chapter.foundCount + " / " + chapter.faults.length + " — tap spots, drag background to orbit",
+                                "已找出故障 " + chapter.foundCount + " / " + chapter.faults.length + " — 點按部位，拖背景環繞找背面");
   } else if (chapter.stage === "wash") {
     el.bar.style.width = chapter.cleanPct + "%";
-    el.barLabel.textContent = T("Cleaning " + Math.floor(chapter.cleanPct) + "% (90% sparkles)",
-                                "清洗中 " + Math.floor(chapter.cleanPct) + "%（90% 即閃亮）");
+    var dirtLeft = chapter.ride.dirt.filter(function (d) { return d.health > 0; }).length;
+    el.barLabel.textContent = T("Cleaning " + Math.floor(chapter.cleanPct) + "% · " + dirtLeft + " patches left (orbit for the back!)",
+                                "清洗中 " + Math.floor(chapter.cleanPct) + "% · 剩 " + dirtLeft + " 片（轉到背面刷！）");
   } else if (chapter.stage === "repair") {
     var mechPart = chapter.mechDone ? 1 : 0;
     el.bar.style.width = ((chapter.repaired + mechPart) / 4 * 100) + "%";
@@ -3366,7 +3978,8 @@ function goStage(stage) {
     f.marker.visible = stage === "inspect" && f.found;
   });
   if (stage === "inspect") {
-    setHint(T("🔍 Tap the 3 fault spots — listen and look!", "🔍 點出 3 個故障部位——聽聲音、看閃爍！"), false);
+    setHint(T("🔍 Tap the " + chapter.faults.length + " fault spots — drag background to orbit behind!",
+              "🔍 點出 " + chapter.faults.length + " 個故障部位——拖背景轉到背面找！"), false);
     setCatBubble(null);
   } else if (stage === "wash") {
     setHint(T("💦 Drag on the ride to wash off rust & grime!", "💦 在設施上拖動，把鏽斑與污垢洗掉！"), false);
@@ -3396,14 +4009,28 @@ function goStage(stage) {
   refreshChapterUI();
 }
 /* ---- inspect / diagnosis ---- */
+function faultFacing(f) {
+  var r = Math.hypot(f.pos.x, f.pos.z);
+  if (r < 1.2) return true; // top/center faults are visible from any side
+  var camR = Math.hypot(camera.position.x, camera.position.z) || 1;
+  var dot = (f.pos.x * camera.position.x + f.pos.z * camera.position.z) / (r * camR);
+  return dot > -0.25;
+}
 function inspectTap(hitRide) {
-  var best = null, bestDist = 1e9;
+  var best = null, bestDist = 1e9, behindBest = null, behindDist = 1e9;
   chapter.faults.forEach(function (f) {
     if (f.found) return;
     var px = toPx(f.pos);
     var d = Math.hypot(px.x - pointerPx.x, px.y - pointerPx.y);
-    if (d < bestDist) { bestDist = d; best = f; }
+    if (faultFacing(f)) { if (d < bestDist) { bestDist = d; best = f; } }
+    else if (d < behindDist) { behindDist = d; behindBest = f; }
   });
+  if ((!best || bestDist >= 92) && behindBest && behindDist < 92) {
+    setHint(T("🔊 That sound comes from the other side — drag the background to orbit around!",
+              "🔊 聲音在另一面——拖曳背景環繞到背面！"), true);
+    sfxPop();
+    return false;
+  }
   if (best && bestDist < 92) {
     best.found = true;
     chapter.foundCount++;
@@ -3417,10 +4044,10 @@ function inspectTap(hitRide) {
     sfxMech(chapter.idx, true);
     if (navigator.vibrate) navigator.vibrate(25);
     questEvent("inspect", 1);
-    toast("✓ " + T(best.def.en, best.def.zh) + " (" + chapter.foundCount + "/3)");
+    toast("✓ " + T(best.def.en, best.def.zh) + " (" + chapter.foundCount + "/" + chapter.faults.length + ")");
     renderMechPanel();
     refreshChapterUI();
-    if (chapter.foundCount >= 3) {
+    if (chapter.foundCount >= chapter.faults.length) {
       setTimeout(function () {
         if (chapter.stage === "inspect") { sfxChime(); goStage("wash"); }
       }, 700);
@@ -3432,7 +4059,7 @@ function inspectTap(hitRide) {
     chapter.wrongStreak++;
     sfxBuzz();
     burstSparkle(new THREE.Vector3(pointerPx.x, 0, 0), 0);
-    if (chapter.wrongStreak >= 2 && best) {
+    if (chapter.wrongStreak >= diffCfg().hintAfter && best) {
       chapter.wrongStreak = 0;
       chapter.hintsUsed++;
       best.marker.visible = true; // visual alternative to the sound clue
@@ -3502,7 +4129,7 @@ function snapPart(part) {
 function startTestRun() {
   if (chapter.testStarted) return;
   chapter.testStarted = true;
-  chapter.ride.speedTarget = [0.55, 0.6, 0.5, 0.55, 0.4, 0.65][chapter.idx];
+  chapter.ride.speedTarget = [0.55, 0.6, 0.5, 0.55, 0.4, 0.65][chapter.idx] * diffCfg().speed;
   chapter.ride.faultShake = true; // mechanism behaves oddly until the test is passed
   setHint(T(chapter.ride.def.faultHintEn, chapter.ride.def.faultHintZh), true);
   tone(90, 0.7, "sawtooth", 0.05, 140);
@@ -3583,8 +4210,8 @@ function retryStage() {
   toast(T("Step reset — only this step, not the whole ride.", "已重置本階段——不用重做整座設施。"));
 }
 el.retryBtn.addEventListener("click", retryStage);
-el.camL.addEventListener("click", function () { audioInit(); camYaw = clamp(camYaw - 0.35, -0.65, 0.65); frameCamera(true); sfxPop(); });
-el.camR.addEventListener("click", function () { audioInit(); camYaw = clamp(camYaw + 0.35, -0.65, 0.65); frameCamera(true); sfxPop(); });
+el.camL.addEventListener("click", function () { audioInit(); camAnim = null; camYawG -= Math.PI / 2; sfxPop(); });
+el.camR.addEventListener("click", function () { audioInit(); camAnim = null; camYawG += Math.PI / 2; sfxPop(); });
 function snapshot() {
   try { return renderer.domElement.toDataURL("image/jpeg", 0.72); } catch (e) { return null; }
 }
@@ -3593,12 +4220,13 @@ function computeScore() {
   var distinct = Object.keys(chapter.paintedPanels).length;
   var quality = Math.round(0.5 * chapter.cleanPct +
     0.3 * (Math.min(distinct, 6) / 6 * 100) +
-    0.2 * (chapter.foundCount / 3 * 100));
+    0.2 * (chapter.foundCount / Math.max(1, chapter.faults.length) * 100));
   var totalActions = chapter.actionsOk + chapter.actionsBad;
   var accuracy = totalActions ? Math.round(chapter.actionsOk / totalActions * 100) : 100;
   var test = clamp(100 - chapter.testMistakes * 12 - chapter.testRetries * 10, 40, 100);
   var total = Math.round(0.4 * quality + 0.35 * accuracy + 0.25 * test);
-  var stars = total >= 95 ? 3 : total >= 80 ? 2 : total >= 60 ? 1 : 0;
+  var th = diffCfg().stars;
+  var stars = total >= th[0] ? 3 : total >= th[1] ? 2 : total >= th[2] ? 1 : 0;
   return { quality: quality, accuracy: accuracy, test: test, total: total, stars: stars };
 }
 function grandOpening() {
@@ -3614,9 +4242,9 @@ function grandOpening() {
   chapter.firstOpen = firstEver && !G.opened[idx];
   if (firstEver) {
     G.completions[completionId] = chapter.sessionId; // unique completionId prevents double payout
-    chapter.reward = ride.def.reward;
+    chapter.reward = Math.round(ride.def.reward * diffCfg().rewardMul);
   } else {
-    chapter.reward = chapter.score.stars === 0 ? 30 : 20 + chapter.score.stars * 20; // replay 30-80
+    chapter.reward = Math.round((chapter.score.stars === 0 ? 30 : 20 + chapter.score.stars * 20) * diffCfg().rewardMul);
   }
   G.opened[idx] = true;
   G.unlocked[idx] = true;
@@ -3626,6 +4254,13 @@ function grandOpening() {
   if (newBest) G.bestTime[idx] = chapter.elapsedSec;
   persist();
   questEvent("open", 1);
+  if (chapter.replay) questEvent("replay", 1);
+  checkAchievements();
+  if (G.opened.filter(Boolean).length === 1) {
+    setTimeout(function () {
+      toast(T("🌙 Night opening unlocked — tap the moon button!", "🌙 夜間營業解鎖——點月亮鈕試試！"));
+    }, 1800);
+  }
   var sc = chapter.score;
   el.scoreStars.innerHTML = [1, 2, 3].map(function (n) {
     return n <= sc.stars ? "★" : "<span class=\"off\">★</span>";
@@ -3651,6 +4286,7 @@ function grandOpening() {
   el.capBefore.textContent = T("BEFORE", "修復前 BEFORE");
   el.capAfter.textContent = T("AFTER", "修復後 AFTER");
   confetti.visible = true; confettiOn = true; confettiTime = 0;
+  if (!reducedMotion) setCamAuto(true); // slow showcase orbit; any drag stops it
   queueVisitors.forEach(function (v) { v.g.visible = true; v.t = -v.delay; v.arrived = false; });
   sfxVictory(); sfxCoin();
   noiseBurst(1.1, 1400, 0.07, "bandpass");
@@ -3884,7 +4520,7 @@ function initRepairMech() {
       var row = mechEl("div", "mechRow");
       row.appendChild(mechButton("✓ " + T("Confirm phase", "確認相位"), "", "primary", function () {
         var diff = Math.abs(((mech.value - mech.target) % 360 + 540) % 360 - 180);
-        if (diff <= 20) { mechOk(); mech.phase = 1; repairMechDone(); }
+        if (diff <= 20 * tolK()) { mechOk(); mech.phase = 1; repairMechDone(); }
         else {
           mechBad(false);
           setMechNote(diff > 90 ? T("Way off — keep turning the disc.", "差很多——繼續轉傳動盤。")
@@ -4020,7 +4656,8 @@ function initRepairMech() {
         body.appendChild(rowT);
         body.appendChild(mechNote(T("Matched ", "已配對 ") + Object.keys(mech.matched).length + " / 3"));
       } else {
-        var lo = 50 + (mech.balanceTarget - 9) / 2, hi = 50 + (mech.balanceTarget + 9) / 2;
+        var bz = 9 * tolK();
+        var lo = 50 + (mech.balanceTarget - bz) / 2, hi = 50 + (mech.balanceTarget + bz) / 2;
         body.appendChild(mechGauge(lo, hi));
         body.appendChild(mechSlider(-50, 50, mech.balance, function (v) {
           mech.balance = v; setNeedle(50 + v / 2);
@@ -4028,7 +4665,7 @@ function initRepairMech() {
         setTimeout(function () { setNeedle(50 + mech.balance / 2); }, 0);
         var row = mechEl("div", "mechRow");
         row.appendChild(mechButton("✓ " + T("Confirm balance", "確認平衡"), "", "primary", function () {
-          if (Math.abs(mech.balance - mech.balanceTarget) <= 9) { mechOk(); mech.phase = 2; repairMechDone(); }
+          if (Math.abs(mech.balance - mech.balanceTarget) <= 9 * tolK()) { mechOk(); mech.phase = 2; repairMechDone(); }
           else { mechBad(false); setMechNote(T("The wheel still leans — move the weight " +
             (mech.balance < mech.balanceTarget ? "right." : "left."), "輪子還是歪的——配重往" +
             (mech.balance < mech.balanceTarget ? "右移。" : "左移。"))); }
@@ -4105,6 +4742,8 @@ function initRepairMech() {
       var j2 = Math.floor(rng() * (i2 + 1));
       var t2 = mech.seq[i2]; mech.seq[i2] = mech.seq[j2]; mech.seq[j2] = t2;
     }
+    mech.seq = mech.seq.slice(0, seqLen(3));
+    while (mech.seq.length < seqLen(3)) mech.seq.push(Math.floor(rng() * 3));
     mech.seqStep = 0; mech.showing = true;
     mech.title = T("👻 Set the sensor order", "👻 設定感應器順序");
     mech.text = T("Watch the sensors light up, then tap them in the same order.",
@@ -4117,8 +4756,8 @@ function initRepairMech() {
           if (mech.seq[mech.seqStep] === i) {
             mech.seqStep++; sfxMech(4, true);
             b.classList.add("good");
-            if (mech.seqStep >= 3) { mechOk(); mech.phase = 1; repairMechDone(); }
-            else setMechNote(T("Good… ", "很好……") + mech.seqStep + " / 3");
+            if (mech.seqStep >= mech.seq.length) { mechOk(); mech.phase = 1; repairMechDone(); }
+            else setMechNote(T("Good… ", "很好……") + mech.seqStep + " / " + mech.seq.length);
           } else {
             mechBad(false); mech.seqStep = 0;
             setMechNote(T("The ghost giggles — watch the order again.", "小幽靈偷笑——再看一次順序。"));
@@ -4178,7 +4817,8 @@ function initRepairMech() {
         body.appendChild(row);
         body.appendChild(mechNote(T("Tensioned ", "已拉緊 ") + mech.chains.filter(Boolean).length + " / 4"));
       } else {
-        var lo = 50 + (mech.balanceTarget - 9) / 2, hi = 50 + (mech.balanceTarget + 9) / 2;
+        var bz = 9 * tolK();
+        var lo = 50 + (mech.balanceTarget - bz) / 2, hi = 50 + (mech.balanceTarget + bz) / 2;
         body.appendChild(mechGauge(lo, hi));
         body.appendChild(mechSlider(-50, 50, mech.balance, function (v) {
           mech.balance = v; setNeedle(50 + v / 2);
@@ -4186,7 +4826,7 @@ function initRepairMech() {
         setTimeout(function () { setNeedle(50 + mech.balance / 2); }, 0);
         var row2 = mechEl("div", "mechRow");
         row2.appendChild(mechButton("✓ " + T("Confirm balance", "確認配平"), "", "primary", function () {
-          if (Math.abs(mech.balance - mech.balanceTarget) <= 9) { mechOk(); mech.phase = 2; repairMechDone(); }
+          if (Math.abs(mech.balance - mech.balanceTarget) <= 9 * tolK()) { mechOk(); mech.phase = 2; repairMechDone(); }
           else { mechBad(false); setMechNote(T("Seats still tilt — move the weight " +
             (mech.balance < mech.balanceTarget ? "right." : "left."), "座椅還是歪的——配重往" +
             (mech.balance < mech.balanceTarget ? "右移。" : "左移。"))); }
@@ -4207,6 +4847,11 @@ function initTestMech() {
     progress01: function () { return clamp(mech.phase / mech.phases, 0, 1); } };
   chapter.mech = mech;
   function zoneHoldPhase(duration, zoneLo, zoneHi, drift, title, text) {
+    var zc = (zoneLo + zoneHi) / 2, zh = (zoneHi - zoneLo) / 2 * tolK();
+    zoneLo = clamp(zc - zh, 2, 98); zoneHi = clamp(zc + zh, 2, 98);
+    duration = Math.round(duration * diffCfg().hold * 10) / 10;
+    var drift0 = drift;
+    drift = function (t) { return drift0(t) * diffCfg().speed; };
     mech.title = title; mech.text = text;
     mech.throttle = 50; mech.value = 50; mech.held = 0;
     mech.render = function (body) {
@@ -4272,7 +4917,7 @@ function initTestMech() {
                       "拖動滑桿讓指針進入綠區，再按確認。");
         mech.tick = null;
         mech.render = function (body) {
-          var lo = mech.syncTarget / 3.6 - 6, hi = mech.syncTarget / 3.6 + 6;
+          var lo = mech.syncTarget / 3.6 - 6 * tolK(), hi = mech.syncTarget / 3.6 + 6 * tolK();
           body.appendChild(mechGauge(lo, hi));
           body.appendChild(mechSlider(0, 360, mech.sync, function (v) {
             mech.sync = v; setNeedle(v / 3.6);
@@ -4281,7 +4926,7 @@ function initTestMech() {
           var row = mechEl("div", "mechRow");
           row.appendChild(mechButton("✓ " + T("Confirm sync", "確認同步"), "", "primary", function () {
             var diff = Math.abs(((mech.sync - mech.syncTarget) % 360 + 540) % 360 - 180);
-            if (diff <= 22) { mechOk(); mech.phase++; advanceTest(); }
+            if (diff <= 22 * tolK()) { mechOk(); mech.phase++; advanceTest(); }
             else { mechBad(true); setMechNote(T("Still off-beat — keep adjusting.", "還是慢半拍——繼續調整。")); }
           }));
           body.appendChild(row);
@@ -4291,13 +4936,14 @@ function initTestMech() {
     };
   } else if (idx === 1) { // direction sequence, then speed zone
     mech.phases = 2;
-    mech.seq = [rng() < 0.5, rng() < 0.5, rng() < 0.5];
+    mech.seq = [];
+    for (var sq = 0; sq < seqLen(3); sq++) mech.seq.push(rng() < 0.5);
     mech.seqStep = 0;
     setupPhase = function () {
       if (mech.phase === 0) {
         mech.title = T("☕ Direction sequence", "☕ 方向序列");
-        mech.text = T("Press the direction the cups should spin, 3 times.",
-                      "依提示按下杯子該轉的方向，共 3 次。");
+        mech.text = T("Press the direction the cups should spin, " + mech.seq.length + " times.",
+                      "依提示按下杯子該轉的方向，共 " + mech.seq.length + " 次。");
         mech.tick = null;
         mech.render = function (body) {
           var prompt = mechEl("div", "phaseDots",
@@ -4308,7 +4954,7 @@ function initTestMech() {
             row.appendChild(mechButton(o[1], "", "", function () {
               if (o[0] === mech.seq[mech.seqStep]) {
                 mech.seqStep++; sfxMech(1, true);
-                if (mech.seqStep >= 3) { mechOk(); mech.phase++; advanceTest(); }
+                if (mech.seqStep >= mech.seq.length) { mechOk(); mech.phase++; advanceTest(); }
                 else renderMechPanel();
               } else {
                 mechBad(true);
@@ -4317,7 +4963,7 @@ function initTestMech() {
             }));
           });
           body.appendChild(row);
-          body.appendChild(mechNote(T("Sequence ", "序列 ") + mech.seqStep + " / 3"));
+          body.appendChild(mechNote(T("Sequence ", "序列 ") + mech.seqStep + " / " + mech.seq.length));
         };
       } else {
         zoneHoldPhase(3, 45, 65, function (t) { return Math.sin(t * 1.7) * 13; },
@@ -4333,6 +4979,8 @@ function initTestMech() {
       var j = Math.floor(rng() * (i + 1));
       var tmp = mech.seq[i]; mech.seq[i] = mech.seq[j]; mech.seq[j] = tmp;
     }
+    mech.seq = mech.seq.slice(0, seqLen(3));
+    while (mech.seq.length < seqLen(3)) mech.seq.push(Math.floor(rng() * 3));
     mech.seqStep = 0; mech.showing = true;
     setupPhase = function () {
       if (mech.phase === 0) {
@@ -4349,8 +4997,8 @@ function initTestMech() {
               if (mech.seq[mech.seqStep] === i) {
                 mech.seqStep++; tone(520 + i * 180, 0.25, "sine", 0.1);
                 b.classList.add("good");
-                if (mech.seqStep >= 3) { mechOk(); mech.phase++; advanceTest(); }
-                else setMechNote(T("Good… ", "很好……") + mech.seqStep + " / 3");
+                if (mech.seqStep >= mech.seq.length) { mechOk(); mech.phase++; advanceTest(); }
+                else setMechNote(T("Good… ", "很好……") + mech.seqStep + " / " + mech.seq.length);
               } else {
                 mechBad(true); mech.seqStep = 0;
                 setMechNote(T("Wrong light — watch again.", "燈號錯了——再看一次。"));
@@ -4371,7 +5019,7 @@ function initTestMech() {
               var b = document.getElementById("lightBtn" + si);
               if (b) { b.classList.add("flash"); tone(520 + si * 180, 0.25, "sine", 0.1); }
               setTimeout(function () { if (b) b.classList.remove("flash"); }, 480);
-              if (k === 2) setTimeout(function () {
+              if (k === mech.seq.length - 1) setTimeout(function () {
                 mech.showing = false; setMechNote(T("Your turn!", "換你了！"));
               }, 560);
             }, 500 + k * 700);
@@ -4384,29 +5032,31 @@ function initTestMech() {
                       "拖動微調滑桿，讓氣泡保持在中央 3 秒。");
         mech.trim = 0; mech.held = 0;
         mech.render = function (body) {
-          body.appendChild(mechGauge(38, 62));
+          body.appendChild(mechGauge(50 - 12 * tolK(), 50 + 12 * tolK()));
           body.appendChild(mechSlider(-50, 50, mech.trim, function (v) { mech.trim = v; }));
           body.appendChild(mechNote(""));
         };
         mech.tick = function (dt, t) {
-          var bubble = Math.sin(t * 0.9) * 30 + mech.trim;
+          var bubble = Math.sin(t * 0.9 * diffCfg().speed) * 30 + mech.trim;
           setNeedle(50 + bubble / 2);
-          if (Math.abs(bubble) <= 12) {
+          if (Math.abs(bubble) <= 12 * tolK()) {
             mech.held += dt;
-            if (mech.held >= 3) { mechOk(); mech.phase++; advanceTest(); return; }
+            if (mech.held >= 3 * diffCfg().hold) { mechOk(); mech.phase++; advanceTest(); return; }
           } else mech.held = Math.max(0, mech.held - dt * 0.5);
-          setMechNote(T("Level held: ", "水平保持：") + mech.held.toFixed(1) + " / 3s");
+          setMechNote(T("Level held: ", "水平保持：") + mech.held.toFixed(1) + " / " + (3 * diffCfg().hold).toFixed(1) + "s");
           if (!mech._uiAt || t - mech._uiAt > 0.25) { mech._uiAt = t; refreshChapterUI(); }
         };
       }
     };
   } else if (idx === 3) { // drive by signals
-    mech.phases = 3;
     mech.signals = ["green", "yellow", "red"];
     for (var i3 = 2; i3 > 0; i3--) {
       var j3 = Math.floor(rng() * (i3 + 1));
       var t3 = mech.signals[i3]; mech.signals[i3] = mech.signals[j3]; mech.signals[j3] = t3;
     }
+    mech.signals = mech.signals.slice(0, seqLen(3));
+    while (mech.signals.length < seqLen(3)) mech.signals.push(["green", "yellow", "red"][Math.floor(rng() * 3)]);
+    mech.phases = mech.signals.length;
     mech.speed = 50;
     var SIG = {
       red:    { ico: "🔴", lo: 0,  hi: 12, en: "STOP — speed near zero", zh: "停車——速度接近零" },
@@ -4415,19 +5065,21 @@ function initTestMech() {
     };
     setupPhase = function () {
       var sig = SIG[mech.signals[mech.phase]];
-      mech.title = T("🚂 Signal ", "🚂 號誌 ") + (mech.phase + 1) + " / 3";
+      mech.title = T("🚂 Signal ", "🚂 號誌 ") + (mech.phase + 1) + " / " + mech.phases;
       mech.text = sig.ico + " " + T(sig.en, sig.zh) +
         T(". Set the speed slider in the green zone, then confirm.", "。把速度滑桿調進綠區，再按確認。");
       mech.tick = null;
+      var sigC = (sig.lo + sig.hi) / 2, sigH = (sig.hi - sig.lo) / 2 * tolK();
+      var sigLo = clamp(sigC - sigH, 0, 100), sigHi = clamp(sigC + sigH, 0, 100);
       mech.render = function (body) {
-        body.appendChild(mechGauge(sig.lo, sig.hi));
+        body.appendChild(mechGauge(sigLo, sigHi));
         body.appendChild(mechSlider(0, 100, mech.speed, function (v) {
           mech.speed = v; setNeedle(v);
         }));
         setTimeout(function () { setNeedle(mech.speed); }, 0);
         var row = mechEl("div", "mechRow");
         row.appendChild(mechButton("✓ " + T("Confirm speed", "確認速度"), "", "primary", function () {
-          if (mech.speed >= sig.lo && mech.speed <= sig.hi) {
+          if (mech.speed >= sigLo && mech.speed <= sigHi) {
             mechOk(); sfxWhistle(); mech.phase++; advanceTest();
           } else {
             mechBad(true);
@@ -4439,16 +5091,16 @@ function initTestMech() {
       };
     };
   } else if (idx === 4) { // trigger scares as the cart passes
-    mech.phases = 3;
-    mech.zones = [24, 52, 80];
+    mech.phases = seqLen(3);
+    mech.zones = [20, 42, 62, 82].slice(0, mech.phases);
     mech.cart = 0; mech.cartDir = 1;
     setupPhase = function () {
-      mech.title = T("👻 Scare timing ", "👻 驚嚇時機 ") + (mech.phase + 1) + " / 3";
+      mech.title = T("👻 Scare timing ", "👻 驚嚇時機 ") + (mech.phase + 1) + " / " + mech.phases;
       mech.text = T("Press the trigger when the cart 🛒 is inside the green zone. Cute scares only!",
                     "車廂 🛒 進入綠區時按下觸發鈕。只有可愛驚嚇！");
       mech.render = function (body) {
         var z = mech.zones[mech.phase];
-        var g = mechGauge(z - 7, z + 7);
+        var g = mechGauge(z - 7 * tolK(), z + 7 * tolK());
         var cart = mechEl("div", "cart", "🛒");
         cart.id = "mechCart";
         g.appendChild(cart);
@@ -4457,7 +5109,7 @@ function initTestMech() {
         row.style.marginTop = "8px";
         row.appendChild(mechButton("👻 " + T("Trigger scare!", "觸發驚嚇！"), "", "primary", function () {
           var zz = mech.zones[mech.phase];
-          if (Math.abs(mech.cart - zz) <= 7) {
+          if (Math.abs(mech.cart - zz) <= 7 * tolK()) {
             mechOk(); sfxBoo();
             burstSparkle(chapter.ride.faultWorld(), 26, 0xd8c8ff);
             mech.phase++; advanceTest();
@@ -4471,7 +5123,7 @@ function initTestMech() {
         body.appendChild(mechNote(""));
       };
       mech.tick = function (dt) {
-        mech.cart += mech.cartDir * dt * 26;
+        mech.cart += mech.cartDir * dt * 26 * diffCfg().speed;
         if (mech.cart > 100) { mech.cart = 100; mech.cartDir = -1; }
         if (mech.cart < 0) { mech.cart = 0; mech.cartDir = 1; }
         var c = document.getElementById("mechCart");
@@ -4525,6 +5177,8 @@ function startFestival() {
   el.freePlayBtn.textContent = T("Free Play", "自由經營");
   el.festivalBar.className = "on"; el.festivalBar.id = "festivalBar";
   confetti.visible = true; confettiOn = true; confettiTime = 0;
+  if (!reducedMotion) setCamAuto(true);
+  checkAchievements();
   fireworkAt = elapsed + 0.4;
   frameCamera(true);
   refreshTopBar();
@@ -4642,27 +5296,71 @@ function renderHubPanel() {
       "<div class=\"qName\">" + T("Night opening", "夜間營業") + "</div>" +
       "<div class=\"qSub\">" + (nightUnlocked()
         ? T("Unlocked — lamps and bulbs glow", "已解鎖——路燈與燈泡會發光")
-        : T("Unlocks at 3 opened rides", "開幕 3 座設施後解鎖")) + "</div></div>" +
+        : T("Unlocks after your first grand opening", "第一座設施開幕後解鎖")) + "</div></div>" +
       "<button class=\"smallBtn green\" id=\"nightToggle\"" + (nightUnlocked() ? "" : " disabled") + ">" +
       (G.nightMode ? T("Night ON", "夜間開") : T("Night OFF", "夜間關")) + "</button></div>";
-    html2 += "<h3 style=\"margin-top:14px\">" + T("Collection album", "收藏圖鑑") + "</h3><div class=\"albumGrid\">";
+    html2 += "<h3 style=\"margin-top:14px\">" + T("Collection album · rides", "收藏圖鑑 · 設施") + "</h3><div class=\"albumGrid\">";
     RIDE_DEFS.forEach(function (def, i) {
       html2 += "<div class=\"albumCell" + (G.opened[i] ? "" : " locked") + "\">" +
         "<div class=\"ico\">" + def.ico + "</div>" +
         "<div class=\"nm\">" + T(def.nameEn, def.nameZh) + "</div>" +
-        "<div class=\"st\">" + (G.opened[i] ? ("★".repeat(G.stars[i] || 0) || "✓") : "🔒") + "</div></div>";
+        "<div class=\"st\">" + (G.opened[i] ? ("★".repeat(G.stars[i] || 0) || "✓") +
+          (G.upgrades[i] ? " ⬆Lv." + G.upgrades[i] : "") : "🔒") + "</div></div>";
     });
-    html2 += "</div><div class=\"qSub\" style=\"margin-top:8px\">🎨 " +
-      (G.festivalDone
-        ? T("Festival palette unlocked (grape & rose swatches in Paint).", "節慶色票已解鎖（上漆時可用葡萄與玫瑰色）。")
-        : T("Festival palette unlocks after the Starlight Festival.", "節慶色票於星光祭典後解鎖。")) + "</div>";
+    html2 += "</div>";
+    html2 += "<h3 style=\"margin-top:14px\">🎨 " + T("Paint colours collected", "已收集油漆色") +
+      " " + G.paintUsed.length + " / " + PALETTE.length + "</h3><div class=\"albumGrid\">";
+    PALETTE.forEach(function (c) {
+      var got = G.paintUsed.indexOf(c.hex) >= 0;
+      html2 += "<div class=\"albumCell" + (got ? "" : " locked") + "\">" +
+        "<div class=\"ico\"><span style=\"display:inline-block;width:30px;height:30px;border-radius:50%;background:" +
+        c.css + ";border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2)\"></span></div>" +
+        "<div class=\"nm\">" + T(c.name, c.zh) + "</div>" +
+        "<div class=\"st\">" + (got ? "✓" : (c.festival ? "🎆" : "🔒")) + "</div></div>";
+    });
+    html2 += "</div>";
+    html2 += "<h3 style=\"margin-top:14px\">👕 " + T("Visitor outfits", "遊客服裝") + "</h3><div class=\"albumGrid\">";
+    OUTFITS.forEach(function (o) {
+      var got = o.test();
+      html2 += "<div class=\"albumCell" + (got ? "" : " locked") + "\">" +
+        "<div class=\"ico\">" + o.ico + "</div>" +
+        "<div class=\"nm\">" + T(o.en, o.zh) + "</div>" +
+        "<div class=\"st\">" + (got ? "✓" : "🔒") + "</div></div>";
+    });
+    html2 += "</div>";
+    html2 += "<h3 style=\"margin-top:14px\">🏆 " + T("Achievements", "成就") + "</h3>";
+    ACHIEVEMENTS.forEach(function (a) {
+      var st = G.achievements[a.id];
+      html2 += "<div class=\"questRow\"><div class=\"decorIco\">" + a.ico + "</div><div class=\"qMain\">" +
+        "<div class=\"qName\">" + T(a.en, a.zh) + "</div>" +
+        "<div class=\"qSub\">" + T("Reward", "獎勵") + " 🪙" + a.reward + "</div></div>" +
+        (st === "claimed"
+          ? "<button class=\"smallBtn green\" disabled>" + T("Done ✓", "完成 ✓") + "</button>"
+          : st === "unlocked"
+            ? "<button class=\"smallBtn\" data-ach=\"" + a.id + "\">" + T("Claim", "領取") + "</button>"
+            : "<button class=\"smallBtn\" disabled>🔒</button>") +
+        "</div>";
+    });
     el.hubPanel.innerHTML = html2;
     var nightBtn = document.getElementById("nightToggle");
     if (nightBtn) nightBtn.addEventListener("click", function () {
       audioInit(); sfxPop();
       G.nightMode = !G.nightMode;
       G.nightTarget = G.nightMode ? 1 : 0;
-      persist(); renderHubPanel();
+      if (G.nightMode) { G.stats.nightToggles++; questEvent("night", 1); checkAchievements(); }
+      persist(); renderHubPanel(); refreshTopBar();
+      if (AC) musicStart(0, 98);
+    });
+    Array.prototype.forEach.call(el.hubPanel.querySelectorAll("[data-ach]"), function (btn) {
+      btn.addEventListener("click", function () {
+        audioInit();
+        var a = ACHIEVEMENTS.filter(function (x) { return x.id === btn.getAttribute("data-ach"); })[0];
+        if (!a || G.achievements[a.id] !== "unlocked") return;
+        G.achievements[a.id] = "claimed";
+        addCoins(a.reward, true);
+        sfxCoin(); sfxChime();
+        persist(); renderHubPanel(); refreshTopBar();
+      });
     });
     Array.prototype.forEach.call(el.hubPanel.querySelectorAll("[data-decor]"), function (btn) {
       btn.addEventListener("click", function () {
@@ -4680,6 +5378,8 @@ function buyDecor(id) {
   addCoins(-def.price, true);
   G.decor[id]++;
   applyDecorVisibility();
+  questEvent("decor", 1);
+  checkAchievements();
   var obj = decorSlots[id][G.decor[id] - 1];
   var p = obj.position.clone(); p.y += 1.4;
   burstSparkle(p, 26, 0xffd166);
@@ -4770,11 +5470,30 @@ el.muteBtn.addEventListener("click", function () {
   refreshTopBar();
   persist();
 });
+function refreshDiffSeg() {
+  Array.prototype.forEach.call(document.querySelectorAll("#diffSeg button"), function (b) {
+    b.className = b.getAttribute("data-diff") === G.difficulty ? "sel" : "";
+    var d = DIFF[b.getAttribute("data-diff")];
+    b.textContent = T(d.nameEn, d.nameZh);
+  });
+  var nm = document.getElementById("setDiffName");
+  if (nm) nm.textContent = T("Difficulty (next commission)", "難度（下一座委託生效）");
+}
+Array.prototype.forEach.call(document.querySelectorAll("#diffSeg button"), function (b) {
+  b.addEventListener("click", function () {
+    audioInit(); sfxPop();
+    G.difficulty = b.getAttribute("data-diff");
+    persist(); refreshDiffSeg(); renderDrawer();
+    toast(T("Difficulty: " + diffCfg().nameEn + " — faults, tolerance & rewards adjusted",
+            "難度：" + diffCfg().nameZh + "——故障數、容錯與獎勵已調整"));
+  });
+});
 var resetArmed = false;
 el.gearBtn.addEventListener("click", function () {
   audioInit(); sfxPop();
   resetArmed = false;
   el.settingsTitle.textContent = T("Settings", "設定 Settings");
+  refreshDiffSeg();
   el.setLangName.textContent = T("Language", "語言 Language");
   el.setSoundName.textContent = T("Sound", "音效 Sound");
   el.setSoundBtn.textContent = muted ? T("Off", "關 Off") : T("On", "開 On");
@@ -4802,14 +5521,17 @@ el.setResetBtn.addEventListener("click", function () {
   G.coins = 100;
   G.opened = [false, false, false, false, false, false];
   G.unlocked = [true, true, false, false, false, false];
-  G.decor = { flower: 0, balloon: 0, bench: 0, lamp: 0 };
+  G.decor = { flower: 0, balloon: 0, bench: 0, lamp: 0, fountain: 0, foodstall: 0, photospot: 0, ballooncart: 0 };
   G.stars = [0, 0, 0, 0, 0, 0]; G.bestTime = [0, 0, 0, 0, 0, 0];
   G.replayCount = [0, 0, 0, 0, 0, 0]; G.completions = {};
+  G.upgrades = [0, 0, 0, 0, 0, 0]; G.achievements = {}; G.paintUsed = [];
+  G.stats = { catPets: 0, nightToggles: 0, interactions: 0, photos: 0, orbits: 0 };
   G.nightMode = false; G.selectedRide = 0;
   G.festivalDone = false; G.storySeen = false;
   quests = null; ensureQuests();
   resetPaintColors();
   applyDecorVisibility();
+  applyUpgrades();
   el.settingsOverlay.className = "overlay"; el.settingsOverlay.id = "settingsOverlay";
   musicStop();
   enterHub();
@@ -4841,8 +5563,10 @@ el.letterStart.addEventListener("click", function () {
   persist();
   el.hubDock.style.display = "";
   el.letterOverlay.className = "overlay"; el.letterOverlay.id = "letterOverlay";
+  G.camHintSeen = true; persist();
   showDialogue([
-    ["cat", "Meow! I'm Star. Tap the carousel icon, then Start — diagnosis first!", "喵！我是星星。點旋轉木馬圖示再按開始——先診斷故障！"]
+    ["cat", "Meow! I'm Star. Tap the carousel icon, then Start — diagnosis first! Drag the background to orbit the park in 3D.",
+     "喵！我是星星。點旋轉木馬圖示再按開始——先診斷故障！拖曳背景可以 3D 環繞樂園喔。"]
   ], null);
 });
 function checkOffline(lastSeen) {
@@ -4855,17 +5579,23 @@ function checkOffline(lastSeen) {
     }, 600);
   }
 }
-/* ============================== pointer interaction ============================== */
+/* ============================== pointer interaction ==============================
+   Gesture arbitration (locked at pointerdown, never stolen mid-gesture):
+   - drag on ride/part/panel  = tool (wash / repair-drag / paint)
+   - drag on background       = orbit camera (hub + every repair stage)
+   - right/middle mouse drag  = orbit camera anywhere; wheel = zoom
+   - two fingers              = orbit + pinch zoom (cancels any tool in progress)
+   - tap (small movement)     = inspect fault / select ride / pet cat / snap part   */
 var raycaster = new THREE.Raycaster();
 var pointerNDC = new THREE.Vector2();
 var pointerPx = { x: 0, y: 0 };
 var pointerDown = false, pointerMoved = 0, downAt = { x: 0, y: 0 };
 var dragging = null, selectedPart = null;
-var camDrag = null;
 var dragPlane = new THREE.Plane();
 var dragOffset = new THREE.Vector3();
 var lastBrush = null;
-var BRUSH_R = 86;
+var gesture = { active: false, mode: null, pointers: {}, pinchDist: 0, pinchMid: null,
+                lastX: 0, lastY: 0, lastT: 0, downT: 0, tapAction: null };
 var hubHits = RIDE_DEFS.map(function (def, i) {
   var hit = cyl(3.0, 3.0, 6.5, 10, 0xffffff, def.plot[0], 3.0, def.plot[1], 1);
   hit.material = new THREE.MeshBasicMaterial({ visible: false });
@@ -4874,6 +5604,11 @@ var hubHits = RIDE_DEFS.map(function (def, i) {
   envHub.add(hit);
   return hit;
 });
+function brushRadius() {
+  var d = (typeof DIFF !== "undefined" && DIFF[G.difficulty]) ? DIFF[G.difficulty].brush : 1;
+  var tier = chapter.idx >= 0 ? 1 - chapter.idx * 0.025 : 1;
+  return 92 * d * tier;
+}
 function setPointer(e) {
   var rect = renderer.domElement.getBoundingClientRect();
   pointerPx.x = e.clientX - rect.left;
@@ -4882,27 +5617,42 @@ function setPointer(e) {
   pointerNDC.y = -(pointerPx.y / rect.height) * 2 + 1;
   raycaster.setFromCamera(pointerNDC, camera);
 }
-function brushWash(dt) {
-  var ride = chapter.ride;
-  var hits = raycaster.intersectObject(ride.group, true);
-  var hitPoint = null;
+function rideHitSolid() {
+  if (!chapter.ride) return null;
+  var hits = raycaster.intersectObject(chapter.ride.group, true);
   for (var i = 0; i < hits.length; i++) {
     var o = hits[i].object;
-    if (!o.userData.isHit && o.material && !o.material.transparent && o.visible) { hitPoint = hits[i].point; break; }
+    if (o.userData.isHit || !o.visible) continue;
+    if (o.material && o.material.transparent) continue; // dirt / ghosts don't block tools
+    return hits[i];
   }
-  if (!hitPoint) { waterSet(false); return; }
+  return null;
+}
+var _dirtPos = new THREE.Vector3(), _dirtNorm = new THREE.Vector3(), _toCam = new THREE.Vector3();
+function dirtFacing(d) {
+  d.mesh.getWorldPosition(_dirtPos);
+  d.mesh.getWorldDirection(_dirtNorm);
+  _toCam.copy(camera.position).sub(_dirtPos).normalize();
+  return _dirtNorm.dot(_toCam) > 0.12;
+}
+function brushWash(dt) {
+  var ride = chapter.ride;
+  var hit = rideHitSolid();
+  if (!hit) { waterSet(false); return; }
   waterSet(true);
-  burstSplash(hitPoint, 3);
+  burstSplash(hit.point, 3);
   var cleanedAny = false;
   var wPos = new THREE.Vector3();
+  var BR = brushRadius();
   ride.dirt.forEach(function (d) {
     if (d.health <= 0) return;
+    if (!dirtFacing(d)) return; // back-side dirt needs the camera orbited around
     d.mesh.getWorldPosition(wPos);
     var px = toPx(wPos);
     if (px.behind) return;
     var dist = Math.hypot(px.x - pointerPx.x, px.y - pointerPx.y);
-    if (dist < BRUSH_R) {
-      var fall = 1 - dist / BRUSH_R;
+    if (dist < BR) {
+      var fall = 1 - dist / BR;
       d.health -= dt * (0.6 + 1.6 * fall);
       cleanedAny = true;
       if (d.health <= 0) {
@@ -4910,8 +5660,8 @@ function brushWash(dt) {
         burstSplash(wPos, 5);
       } else {
         d.mesh.material.opacity = d.baseOpacity * clamp(d.health, 0, 1);
-        var s = 0.55 + 0.45 * d.health;
-        d.mesh.scale.set(s, s, s);
+        var sc = 0.55 + 0.45 * d.health;
+        d.mesh.scale.set(sc, sc, sc);
       }
     }
   });
@@ -4919,17 +5669,18 @@ function brushWash(dt) {
 }
 function paintAt() {
   var ride = chapter.ride;
-  var hits = raycaster.intersectObjects(ride.paintables, false);
-  if (!hits.length) return false;
-  var mesh = hits[0].object;
+  var hit = rideHitSolid();
+  if (!hit || !hit.object.userData.paintable) return false;
+  var mesh = hit.object;
   if (mesh.material.color.getHex() !== selectedColor.hex) {
     applyPaintColor(ride, mesh, selectedColor.hex);
     var pIdx = ride.paintables.indexOf(mesh);
     paintColors[ride.def.id][pIdx] = selectedColor.hex;
     chapter.paintedPanels[pIdx] = true;
     chapter.painted++;
+    if (G.paintUsed.indexOf(selectedColor.hex) < 0) { G.paintUsed.push(selectedColor.hex); checkAchievements(); }
     sfxPaint();
-    burstSparkle(hits[0].point, 7, selectedColor.hex);
+    burstSparkle(hit.point, 7, selectedColor.hex);
     questEvent("paint", 1, PALETTE.indexOf(selectedColor));
     persist();
     refreshChapterUI();
@@ -4952,26 +5703,64 @@ function returnPart(part) {
   part.obj.position.copy(part.home);
   part.hit.position.copy(part.home);
 }
+function camDragBy(dx, dy, dtMs) {
+  camAnim = null;
+  if (camAuto) setCamAuto(false);
+  var dYaw = -dx * 0.0052, dPitch = dy * 0.0042;
+  camYawG += dYaw;
+  camPitchG = clamp(camPitchG + dPitch, CAM_PITCH_MIN, CAM_PITCH_MAX);
+  if (dtMs > 0) {
+    var instYaw = dYaw / (dtMs / 1000), instPitch = dPitch / (dtMs / 1000);
+    camVelYaw = camVelYaw * 0.55 + instYaw * 0.45;
+    camVelPitch = camVelPitch * 0.55 + instPitch * 0.45;
+  }
+}
+function cancelToolGesture() {
+  waterSet(false);
+  if (dragging) { returnPart(dragging); dragging = null; }
+  lastBrush = null;
+}
 var cvs = renderer.domElement;
 cvs.addEventListener("pointerdown", function (e) {
   audioInit();
+  try { cvs.setPointerCapture(e.pointerId); } catch (err) {}
+  gesture.pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+  var nPtr = Object.keys(gesture.pointers).length;
   setPointer(e);
+  if (nPtr === 2) { // second finger: pinch-orbit takes over, tool cancelled cleanly
+    cancelToolGesture();
+    gesture.active = true; gesture.mode = "pinch"; gesture.tapAction = null;
+    var pts = Object.keys(gesture.pointers).map(function (k) { return gesture.pointers[k]; });
+    gesture.pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    gesture.pinchMid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+    camVelYaw = 0; camVelPitch = 0;
+    return;
+  }
+  if (nPtr > 2) return;
   pointerDown = true; pointerMoved = 0;
   downAt = { x: pointerPx.x, y: pointerPx.y };
-  try { cvs.setPointerCapture(e.pointerId); } catch (err) {}
+  gesture.active = true; gesture.mode = "camera"; gesture.tapAction = null;
+  gesture.lastX = e.clientX; gesture.lastY = e.clientY;
+  gesture.lastT = performance.now(); gesture.downT = gesture.lastT;
+  camVelYaw = 0; camVelPitch = 0;
+  if (e.button === 1 || e.button === 2) return; // right/middle = camera anywhere
+  if (G.mode === "hub" || G.mode === "festival") {
+    gesture.tapAction = "hub"; // drag orbits, tap selects / pets
+    return;
+  }
   if (G.mode !== "ride" || !chapter.ride) return;
   if (chapter.stage === "inspect") {
-    var hitsI = raycaster.intersectObject(chapter.ride.group, true);
-    var hitRide = hitsI.some(function (h) { return !h.object.userData.isHit && h.object.visible; });
-    if (!inspectTap(hitRide)) {
-      camDrag = { x: pointerPx.x, yaw: camYaw }; // drag empty space = limited camera orbit
-    }
+    gesture.tapAction = "inspect"; // drag orbits to hunt back-side faults, tap diagnoses
   } else if (chapter.stage === "wash") {
-    lastBrush = { x: pointerPx.x, y: pointerPx.y };
-    brushWash(0.09);
+    if (rideHitSolid()) {
+      gesture.mode = "tool";
+      lastBrush = { x: pointerPx.x, y: pointerPx.y };
+      brushWash(0.09);
+    }
   } else if (chapter.stage === "repair") {
     var part = partAtPointer();
     if (part) {
+      gesture.mode = "tool";
       dragging = part; selectedPart = part;
       var n = new THREE.Vector3();
       camera.getWorldDirection(n);
@@ -4983,80 +5772,115 @@ cvs.addEventListener("pointerdown", function (e) {
       sfxPop();
       renderMechPanel();
     } else if (selectedPart && !selectedPart.done && nearTarget(selectedPart, 115)) {
-      snapPart(selectedPart);
+      gesture.tapAction = "snap";
     }
   } else if (chapter.stage === "paint") {
-    if (!paintAt()) camDrag = { x: pointerPx.x, yaw: camYaw };
-  } else if (chapter.stage === "test" || chapter.stage === "opening") {
-    camDrag = { x: pointerPx.x, yaw: camYaw };
+    var hitP2 = rideHitSolid();
+    if (hitP2 && hitP2.object.userData.paintable) {
+      gesture.mode = "tool";
+      paintAt();
+    }
   }
+  // test / opening: drag = camera showcase
 });
 cvs.addEventListener("pointermove", function (e) {
-  if (!pointerDown) return;
+  if (!gesture.pointers[e.pointerId]) return;
+  gesture.pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
   setPointer(e);
-  pointerMoved = Math.max(pointerMoved, Math.hypot(pointerPx.x - downAt.x, pointerPx.y - downAt.y));
-  if (G.mode !== "ride" || !chapter.ride) return;
-  if (camDrag) {
-    camYaw = clamp(camDrag.yaw + (pointerPx.x - camDrag.x) * 0.004, -0.65, 0.65);
-    frameCamera(false);
+  var now = performance.now();
+  var dtMs = Math.max(1, now - gesture.lastT);
+  if (gesture.mode === "pinch") {
+    var pts = Object.keys(gesture.pointers).map(function (k) { return gesture.pointers[k]; });
+    if (pts.length < 2) return;
+    var dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    var mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+    if (gesture.pinchDist > 0 && dist > 0) {
+      camZoomG = clamp(camZoomG * gesture.pinchDist / dist, 0.5, 1.9);
+    }
+    if (gesture.pinchMid) camDragBy(mid.x - gesture.pinchMid.x, mid.y - gesture.pinchMid.y, dtMs);
+    gesture.pinchDist = dist; gesture.pinchMid = mid;
+    gesture.lastT = now;
     return;
   }
-  if (chapter.stage === "wash" && lastBrush) {
-    var steps = 3;
-    for (var i = 1; i <= steps; i++) {
-      var ix = lerp(lastBrush.x, pointerPx.x, i / steps);
-      var iy = lerp(lastBrush.y, pointerPx.y, i / steps);
-      var rect = cvs.getBoundingClientRect();
-      pointerNDC.x = (ix / rect.width) * 2 - 1;
-      pointerNDC.y = -(iy / rect.height) * 2 + 1;
-      raycaster.setFromCamera(pointerNDC, camera);
-      var keepX = pointerPx.x, keepY = pointerPx.y;
-      pointerPx.x = ix; pointerPx.y = iy;
-      brushWash(0.045);
-      pointerPx.x = keepX; pointerPx.y = keepY;
+  if (!pointerDown) return;
+  pointerMoved = Math.max(pointerMoved, Math.hypot(pointerPx.x - downAt.x, pointerPx.y - downAt.y));
+  if (gesture.mode === "camera") {
+    camDragBy(e.clientX - gesture.lastX, e.clientY - gesture.lastY, dtMs);
+  } else if (gesture.mode === "tool" && G.mode === "ride" && chapter.ride) {
+    if (chapter.stage === "wash" && lastBrush) {
+      var steps = 3;
+      for (var i = 1; i <= steps; i++) {
+        var ix = lerp(lastBrush.x, pointerPx.x, i / steps);
+        var iy = lerp(lastBrush.y, pointerPx.y, i / steps);
+        var rect = cvs.getBoundingClientRect();
+        pointerNDC.x = (ix / rect.width) * 2 - 1;
+        pointerNDC.y = -(iy / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointerNDC, camera);
+        var keepX = pointerPx.x, keepY = pointerPx.y;
+        pointerPx.x = ix; pointerPx.y = iy;
+        brushWash(0.045);
+        pointerPx.x = keepX; pointerPx.y = keepY;
+      }
+      lastBrush = { x: pointerPx.x, y: pointerPx.y };
+    } else if (chapter.stage === "repair" && dragging) {
+      var hitP = new THREE.Vector3();
+      if (raycaster.ray.intersectPlane(dragPlane, hitP)) {
+        hitP.add(dragOffset);
+        hitP.x = clamp(hitP.x, -7.5, 7.5);
+        hitP.y = clamp(hitP.y, 0.35, 7.2);
+        hitP.z = clamp(hitP.z, -7.5, 7.5);
+        dragging.obj.position.copy(hitP);
+        dragging.hit.position.copy(hitP);
+        var glow = nearTarget(dragging, 110);
+        dragging.ghost.traverse(function (o) {
+          if (o.isMesh) o.material.opacity = glow ? 0.62 : 0.34;
+        });
+      }
+    } else if (chapter.stage === "paint") {
+      paintAt();
     }
-    lastBrush = { x: pointerPx.x, y: pointerPx.y };
-  } else if (chapter.stage === "repair" && dragging) {
-    var hitP = new THREE.Vector3();
-    if (raycaster.ray.intersectPlane(dragPlane, hitP)) {
-      hitP.add(dragOffset);
-      hitP.x = clamp(hitP.x, -7.5, 7.5);
-      hitP.y = clamp(hitP.y, 0.35, 7.2);
-      hitP.z = clamp(hitP.z, -3.5, 7.5);
-      dragging.obj.position.copy(hitP);
-      dragging.hit.position.copy(hitP);
-      var glow = nearTarget(dragging, 110);
-      dragging.ghost.traverse(function (o) {
-        if (o.isMesh) o.material.opacity = glow ? 0.62 : 0.34;
-      });
-    }
-  } else if (chapter.stage === "paint") {
-    paintAt();
   }
+  gesture.lastX = e.clientX; gesture.lastY = e.clientY; gesture.lastT = now;
 });
 function endPointer(e) {
+  delete gesture.pointers[e.pointerId];
+  if (gesture.mode === "pinch") {
+    if (Object.keys(gesture.pointers).length === 0) {
+      gesture.active = false; gesture.mode = null; pointerDown = false;
+    }
+    return; // remaining finger does not become a tool mid-gesture
+  }
   if (!pointerDown) return;
   pointerDown = false;
-  camDrag = null;
+  var wasMode = gesture.mode, tapAction = gesture.tapAction;
+  gesture.active = false; gesture.mode = null; gesture.tapAction = null;
   waterSet(false);
-  if (G.mode === "hub" && pointerMoved < 14) {
+  lastBrush = null;
+  var isTap = pointerMoved < 14 && performance.now() - gesture.downT < 600;
+  if (wasMode === "camera" && isTap && tapAction) {
     setPointer(e);
-    var catHits = raycaster.intersectObject(cat, true);
-    if (catHits.length) {
-      sfxMeow();
-      var cp = cat.position.clone(); cp.y += 1.3;
-      burstSparkle(cp, 16, 0xff8fb8);
-      toast(T("Star says: the park smells like fresh paint and popcorn.",
-              "星星說：樂園聞起來有新油漆和爆米花的味道。"));
+    if (tapAction === "hub" && G.mode === "hub") {
+      var catHits = raycaster.intersectObject(cat, true);
+      if (catHits.length) { petCat(); return; }
+      var hits = raycaster.intersectObjects(hubHits, false);
+      if (hits.length) tapRide(hits[0].object.userData.rideIdx);
       return;
     }
-    var hits = raycaster.intersectObjects(hubHits, false);
-    if (hits.length) tapRide(hits[0].object.userData.rideIdx);
-    return;
+    if (tapAction === "inspect" && G.mode === "ride" && chapter.stage === "inspect") {
+      var hitsI = raycaster.intersectObject(chapter.ride.group, true);
+      var hitRide = hitsI.some(function (h) { return !h.object.userData.isHit && h.object.visible; });
+      inspectTap(hitRide);
+      return;
+    }
+    if (tapAction === "snap" && selectedPart && !selectedPart.done) {
+      snapPart(selectedPart);
+      return;
+    }
   }
   if (G.mode !== "ride" || !chapter.ride) return;
   if (chapter.stage === "repair" && dragging) {
     var part = dragging; dragging = null;
+    setPointer(e);
     if (nearTarget(part, 120)) {
       snapPart(part);
     } else if (pointerMoved < 12) {
@@ -5077,6 +5901,48 @@ function endPointer(e) {
 cvs.addEventListener("pointerup", endPointer);
 cvs.addEventListener("pointercancel", endPointer);
 cvs.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+cvs.addEventListener("wheel", function (e) {
+  e.preventDefault();
+  audioInit();
+  camAnim = null;
+  camZoomG = clamp(camZoomG * Math.exp(e.deltaY * 0.0011), 0.5, 1.9);
+}, { passive: false });
+/* camera cluster buttons */
+document.getElementById("camResetBtn").addEventListener("click", function () {
+  audioInit(); sfxPop(); resetCameraView();
+  toast(T("View reset — drag the background to orbit 360°", "視角已重置——拖曳背景可 360° 環繞"));
+});
+document.getElementById("camPresetBtn").addEventListener("click", function () {
+  audioInit(); sfxPop();
+  G.stats.orbits = (G.stats.orbits || 0) + 1;
+  questEvent("orbit", 1);
+  checkAchievements();
+  var names = [[ "Front", "正面"], ["Side", "側面"], ["Back + top", "背面俯視"]];
+  var i = cycleCamPreset();
+  toast(T("Camera: " + names[i][0], "視角：" + names[i][1]));
+});
+document.getElementById("camNightBtn").addEventListener("click", function () {
+  audioInit(); sfxPop();
+  if (!nightUnlocked()) return;
+  G.nightMode = !G.nightMode;
+  G.nightTarget = G.nightMode ? 1 : 0;
+  if (G.nightMode) {
+    G.stats.nightToggles++;
+    questEvent("night", 1);
+    toast(T("🌙 Night opening — bulbs, lamps and the light show are on!",
+            "🌙 夜間營業——燈泡、路燈與燈光秀亮起來了！"));
+  } else {
+    toast(T("☀️ Daytime in the park", "☀️ 樂園白天營業中"));
+  }
+  checkAchievements();
+  persist(); refreshTopBar();
+  if (AC) musicStart(0, 98);
+  if (G.hubTab === "decor") renderHubPanel();
+});
+document.getElementById("camAutoBtn").addEventListener("click", function () {
+  audioInit(); sfxPop(); setCamAuto(!camAuto);
+  toast(camAuto ? T("Auto-orbit on ◎", "自動環繞開啟 ◎") : T("Auto-orbit off", "自動環繞關閉"));
+});
 
 /* ============================== main loop ============================== */
 var lastFrameT = performance.now();
@@ -5092,16 +5958,7 @@ function animate() {
 }
 function tick(dt) {
   var t = elapsed;
-  // camera transition
-  if (camAnim) {
-    camAnim.t += dt / camAnim.dur;
-    var k = clamp(camAnim.t, 0, 1);
-    var ease = 1 - Math.pow(1 - k, 3);
-    camera.position.lerpVectors(camAnim.fromPos, camAnim.toPos, ease);
-    camTarget.lerpVectors(camAnim.fromTgt, camAnim.toTgt, ease);
-    camera.lookAt(camTarget);
-    if (k >= 1) camAnim = null;
-  }
+  updateCamera(dt);
   // clouds + arch star + cat
   rideClouds.concat(hubClouds).forEach(function (c, i) {
     c.position.x += dt * (0.12 + (i % 6) * 0.03);
@@ -5112,16 +5969,43 @@ function tick(dt) {
   cat.position.y = (G.mode === "ride" ? 0.05 : 0.08) + Math.abs(Math.sin(t * 1.8)) * 0.03;
   cat.userData.head.rotation.y = Math.sin(t * 0.7) * 0.3;
   // night blend
-  G.night = lerp(G.night, G.nightTarget, 1 - Math.pow(0.3, dt));
+  G.night = lerp(G.night, G.nightTarget, 1 - Math.pow(0.06, dt));
   if (Math.abs(G.night - G.nightTarget) < 0.002) G.night = G.nightTarget;
   scene.background.copy(SKY_DAY).lerp(SKY_NIGHT, G.night);
   scene.fog.color.copy(scene.background).lerp(tmpC1.setHex(0xffffff), 0.25);
-  hemi.intensity = lerp(0.95, 0.42, G.night);
-  sun.intensity = lerp(2.1, 0.5, G.night);
-  nightGlow.intensity = G.night * 55;
+  hemi.intensity = lerp(0.95, 0.12, G.night);
+  fill.intensity = lerp(0.35, 0.05, G.night);
+  sun.intensity = lerp(2.1, 0.16, G.night);
+  nightGlow.intensity = G.night * 11;
+  renderer.toneMappingExposure = lerp(1.12, 0.8, G.night);
   lampGlows.forEach(function (m) {
     m.emissive.setHex(0xffb85c);
     m.emissiveIntensity = G.night * 1.7;
+  });
+  cloudMats.forEach(function (cm) { cm.color.setHex(0xffffff).lerp(tmpC1.setHex(0x565e96), G.night); });
+  starMat.opacity = G.night * 0.95;
+  moonMat.opacity = G.night;
+  starField.rotation.y = t * 0.004;
+  animatedDecor.forEach(function (obj, ai) {
+    if (!obj.visible) return;
+    var part = obj.userData.animPart;
+    if (obj.userData.anim === "fountain") {
+      part.rotation.y = t * 2.4;
+      part.scale.y = 1 + Math.sin(t * 5 + ai) * 0.12;
+      if (obj.userData.animPart2) obj.userData.animPart2.rotation.z = t * 0.9;
+      if (Math.random() < dt * 6) {
+        var fp = obj.position.clone(); fp.y += 2.1;
+        spawn(splashPool, fp, new THREE.Vector3(rand(-0.7, 0.7), rand(0.4, 1.1), rand(-0.7, 0.7)),
+          rand(0.4, 0.8), 0x9fe0ff, 3.4, 0.99);
+      }
+    } else if (obj.userData.anim === "stall") {
+      part.rotation.x = 0.32 + Math.sin(t * 1.8 + ai * 2) * 0.035;
+    } else if (obj.userData.anim === "photo") {
+      part.rotation.z = t * 0.8;
+    } else if (obj.userData.anim === "ballooncart") {
+      part.position.y = 1.15 + Math.sin(t * 1.6 + ai * 1.7) * 0.09;
+      part.rotation.y = Math.sin(t * 0.7 + ai) * 0.16;
+    }
   });
   // rides motion + bulbs
   RIDES.forEach(function (ride) {
@@ -5129,6 +6013,7 @@ function tick(dt) {
     ride.speed = lerp(ride.speed, ride.speedTarget, 1 - Math.pow(0.25, dt));
     if (Math.abs(ride.speed - ride.speedTarget) < 0.002) ride.speed = ride.speedTarget;
     ride.update(dt, t, ride.speed * (reducedMotion ? 0.55 : 1));
+    if (ride.upFinial && ride.upFinial.visible) ride.upFinial.rotation.z = t * 0.9;
     var isCurrent = G.mode === "ride" && chapter.ride === ride;
     if (isCurrent && chapter.stage === "opening") {
       chapter.openingT += dt;
@@ -5148,12 +6033,50 @@ function tick(dt) {
       });
     } else if ((G.mode === "hub" || G.mode === "festival") && G.opened[ride.idx]) {
       var bright = G.mode === "festival" ? 1 : 0.55 + G.night * 0.45;
+      var chaseSpeed = G.night > 0.5 || G.mode === "festival" ? 7.5 : 4.2; // night light show
       ride.bulbs.forEach(function (b) {
-        var chase = 0.7 + 0.3 * Math.sin(t * 4.2 - b.idx * 0.85 - b.ring * 2.1);
+        var chase;
+        if (ride.idx === 2 && ride.fxPattern === 1) chase = 0.55 + 0.45 * Math.sin(t * 2.2 - b.idx * 0.32);
+        else if (ride.idx === 2 && ride.fxPattern === 2) chase = 1;
+        else chase = 0.7 + 0.3 * Math.sin(t * chaseSpeed - b.idx * 0.85 - b.ring * 2.1);
         setBulb(b, bright * chase, false);
+        if (ride.idx === 2 && ride.fxPattern === 2) {
+          b.mat.emissive.setHSL(((t * 0.12 + b.idx * 0.035) % 1 + 1) % 1, 0.85, 0.6);
+          b.mat.emissiveIntensity = 1.5 * bright;
+        }
       });
     }
   });
+  // remaining-dirt direction arrow: guides orbiting when the last patches hide behind
+  var dirtArrow = document.getElementById("dirtArrow");
+  if (dirtArrow) {
+    var showArrow = false;
+    if (G.mode === "ride" && chapter.ride && chapter.stage === "wash" && chapter.cleanPct > 45) {
+      var remaining = chapter.ride.dirt.filter(function (d) { return d.health > 0; });
+      if (remaining.length) {
+        var facingCount = 0, centroid = new THREE.Vector3(), wp = new THREE.Vector3();
+        remaining.forEach(function (d) {
+          d.mesh.getWorldPosition(wp);
+          centroid.add(wp);
+          if (dirtFacing(d)) facingCount++;
+        });
+        centroid.divideScalar(remaining.length);
+        if (facingCount === 0) {
+          var cpx = toPx(centroid);
+          var aw = stageEl.clientWidth, ah = stageEl.clientHeight;
+          var ax = clamp(cpx.x, 52, aw - 52), ay = clamp(cpx.y, 170, ah - 210);
+          var ang = Math.atan2(cpx.y - ah / 2, cpx.x - aw / 2);
+          if (cpx.behind) ang += Math.PI;
+          dirtArrow.style.left = ax + "px";
+          dirtArrow.style.top = ay + "px";
+          dirtArrow.style.transform = "rotate(" + ang + "rad)";
+          showArrow = true;
+        }
+      }
+    }
+    var arrowCls = showArrow ? "on" : "";
+    if (dirtArrow.className !== arrowCls) { dirtArrow.className = arrowCls; dirtArrow.id = "dirtArrow"; }
+  }
   // mechanical puzzle tick + fault markers
   if (G.mode === "ride" && chapter.mech && chapter.mech.tick) chapter.mech.tick(dt, t);
   if (G.mode === "ride" && chapter.stage === "inspect") {
@@ -5237,10 +6160,12 @@ function tick(dt) {
         return;
       }
       var queueIdx = hubVisitors.indexOf(v);
-      var firstOpen = G.opened.indexOf(true);
-      if (queueIdx < 4 && firstOpen >= 0) {
-        var qDef = RIDE_DEFS[firstOpen];
-        var qx = qDef.plot[0] + (queueIdx - 1.5) * 0.85, qz = qDef.plot[1] + 3.6;
+      var openedList = RIDE_DEFS.map(function (d, di) { return di; }).filter(function (di) { return G.opened[di]; });
+      if (queueIdx < 6 && openedList.length) {
+        var qRide = openedList[queueIdx % openedList.length];
+        var qSlot = Math.floor(queueIdx / openedList.length);
+        var qDef = RIDE_DEFS[qRide];
+        var qx = qDef.plot[0] + (qSlot - 0.5) * 0.95 + (queueIdx % 2) * 0.3, qz = qDef.plot[1] + 3.6;
         var qd = Math.hypot(qx - v.g.position.x, qz - v.g.position.z);
         if (qd > 0.2) {
           v.g.position.x += (qx - v.g.position.x) / qd * dt * v.speed;
@@ -5278,11 +6203,75 @@ function tick(dt) {
       v.arms[0].rotation.z = lerp(v.arms[0].rotation.z, -swing, dt * 8);
       v.arms[1].rotation.z = lerp(v.arms[1].rotation.z, swing, dt * 8);
     });
+    // riders aboard opened rides
+    riders.forEach(function (r) {
+      var ride = RIDES[r.rideIdx], def = ride.def, sc = def.scale;
+      var show = G.opened[r.rideIdx];
+      if (r.g.visible !== show) r.g.visible = show;
+      if (!show) return;
+      var spd = Math.max(0.12, ride.speed);
+      var px = def.plot[0], pz = def.plot[1];
+      if (r.rideIdx === 2) { // ferris: vertical circle in the wheel plane
+        r.a += dt * spd * 0.38 * (r.slot ? 1 : 1);
+        var fr = 3.35 * sc, fcy = 0.14 + 4.7 * sc;
+        var aa = r.a + r.slot * Math.PI;
+        r.g.position.set(px + Math.cos(aa) * fr, fcy + Math.sin(aa) * fr - 0.75 * sc, pz);
+        r.g.rotation.y = 0;
+      } else if (r.rideIdx === 4) { // ghost house: one at porch, one at back door
+        var bx = r.slot ? -0.95 * sc : 0.95 * sc, bz = r.slot ? -2.7 * sc : 2.7 * sc;
+        r.g.position.set(px + bx, 0.2 + Math.abs(Math.sin(t * 3 + r.phase)) * 0.09, pz + bz);
+        r.g.rotation.y = r.slot ? Math.PI : 0;
+      } else {
+        var rates = [0.85, 0.75, 0, 0.62, 0, 1.55];
+        var radii = [2.25, 2.25, 0, 2.95, 0, 2.65];
+        var heights = [1.5, 1.05, 0, 1.05, 0, 2.62];
+        r.a += dt * spd * rates[r.rideIdx];
+        var aa2 = r.a + r.slot * Math.PI + (r.rideIdx === 3 ? r.slot * -0.62 : 0);
+        var rr = radii[r.rideIdx] * sc;
+        var bob = r.rideIdx === 0 ? Math.sin(t * 3.4 + r.phase) * 0.09
+                : r.rideIdx === 5 ? Math.sin(t * 2.2 + r.phase) * 0.05 : 0;
+        r.g.position.set(px + Math.sin(aa2) * rr, 0.14 + heights[r.rideIdx] * sc + bob, pz + Math.cos(aa2) * rr);
+        r.g.rotation.y = aa2 + Math.PI / 2;
+        if (r.rideIdx === 5) r.g.rotation.x = -0.18 * clamp(ride.speed, 0, 1);
+        else r.g.rotation.x = 0;
+      }
+      var armUp = 2.35 + Math.sin(t * 5 + r.phase) * 0.3;
+      r.arms[0].rotation.z = lerp(r.arms[0].rotation.z, -armUp, dt * 6);
+      r.arms[1].rotation.z = lerp(r.arms[1].rotation.z, armUp, dt * 6);
+    });
+    // photo visitor flash
+    photoVisitor.visible = G.opened.some(Boolean);
+    if (photoVisitor.visible && t > photoFlashAt) {
+      photoFlashAt = t + rand(5, 9);
+      G.stats.photos++;
+      var pp = photoVisitor.position.clone(); pp.y += 1.35;
+      burstSparkle(pp, 10, 0xffffff);
+      tone(1900, 0.08, "sine", 0.04);
+    }
+    // cat wanders the hub between favourite spots
+    if (G.mode === "hub") {
+      if (catState.wait > 0) {
+        catState.wait -= dt;
+      } else {
+        if (!catState.target) {
+          var cwp = HUB_WAYPOINTS[Math.floor(Math.random() * HUB_WAYPOINTS.length)];
+          catState.target = new THREE.Vector3(cwp[0] + rand(-0.8, 0.8), 0.08, cwp[1] + rand(-0.8, 0.8));
+        }
+        var cto = catState.target.clone().sub(cat.position); cto.y = 0;
+        var cdist = cto.length();
+        if (cdist < 0.3) { catState.target = null; catState.wait = rand(1.5, 4); }
+        else {
+          cto.normalize();
+          cat.position.add(cto.multiplyScalar(dt * 1.15));
+          cat.rotation.y = Math.atan2(cto.x, cto.z);
+        }
+      }
+    }
     // ticket income popups
     RIDES.forEach(function (ride, i) {
       if (!G.opened[i]) return;
       G.incomeTimers[i] += dt;
-      var interval = 60 / ride.def.rate;
+      var interval = 60 / rideRate(i);
       if (G.incomeTimers[i] >= interval) {
         G.incomeTimers[i] = 0;
         addCoins(1, false);
@@ -5293,15 +6282,19 @@ function tick(dt) {
     });
     // labels follow rides
     if (G.mode === "hub") {
+      var camFwd = new THREE.Vector3();
+      camera.getWorldDirection(camFwd);
       RIDE_DEFS.forEach(function (def, i) {
-        var px = toPx(new THREE.Vector3(def.plot[0], def.labelH * def.scale + 0.35, def.plot[1]));
+        var wp = new THREE.Vector3(def.plot[0], def.labelH * def.scale + 0.35, def.plot[1]);
+        var px = toPx(wp);
         var label = rideLabels[i];
         if (Math.abs((label._lx || 0) - px.x) > 0.6 || Math.abs((label._ly || 0) - px.y) > 0.6) {
           label._lx = px.x; label._ly = px.y;
           label.style.left = px.x + "px";
           label.style.top = px.y + "px";
         }
-        var disp = px.behind ? "none" : "block";
+        var inFront = wp.clone().sub(camera.position).dot(camFwd) > 0;
+        var disp = (px.behind || !inFront) ? "none" : "block";
         if (label.style.display !== disp) label.style.display = disp;
       });
     }
@@ -5338,6 +6331,13 @@ if (savedData) {
   if (Array.isArray(savedData.replayCount)) G.replayCount = savedData.replayCount.slice(0, 6);
   if (savedData.completions) G.completions = savedData.completions;
   G.nightMode = !!savedData.nightMode;
+  if (savedData.difficulty && DIFF[savedData.difficulty]) G.difficulty = savedData.difficulty;
+  if (Array.isArray(savedData.upgrades)) G.upgrades = savedData.upgrades.slice(0, 6);
+  while (G.upgrades.length < 6) G.upgrades.push(0);
+  if (savedData.achievements) G.achievements = savedData.achievements;
+  if (Array.isArray(savedData.paintUsed)) G.paintUsed = savedData.paintUsed;
+  G.camHintSeen = !!savedData.camHintSeen;
+  if (savedData.stats) G.stats = Object.assign(G.stats, savedData.stats);
   if (savedData.selectedRide != null) G.selectedRide = clamp(savedData.selectedRide, 0, 5);
   G.festivalDone = !!savedData.festivalDone;
   G.storySeen = !!savedData.storySeen;
@@ -5360,7 +6360,10 @@ if (savedData) {
 document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
 applySavedPaint();
 applyDecorVisibility();
+applyUpgrades();
 ensureQuests();
+refreshDiffSeg();
+checkAchievements();
 refreshTexts();
 camera.position.set(0, 22, 34);
 frameCamera(false);
@@ -5368,7 +6371,16 @@ enterHub();
 camAnim = null;
 frameCamera(false);
 if (!G.storySeen) showLetter();
-else checkOffline(savedLastSeen);
+else {
+  checkOffline(savedLastSeen);
+  if (!G.camHintSeen) {
+    G.camHintSeen = true; persist();
+    setTimeout(function () {
+      toast(T("🧭 Drag the background to orbit 360° · pinch / wheel to zoom",
+              "🧭 拖曳背景 360° 環繞樂園・雙指捏合／滾輪縮放"));
+    }, 900);
+  }
+}
 if (!storageOK) showSaveWarn();
 animate();
 setInterval(persist, 5000);
@@ -5481,6 +6493,25 @@ window.StarlightPark = {
     if (G.mode !== "ride") enterHub();
   },
   buyDecor: buyDecor,
+  camera: function () { return { yaw: camYaw, pitch: camPitch, zoom: camZoom, yawG: camYawG, pitchG: camPitchG, zoomG: camZoomG, auto: camAuto, pos: camera.position.toArray() }; },
+  setCamera: function (yaw, pitch, zoom) {
+    camAnim = null;
+    camYaw = camYawG = yaw; camPitch = camPitchG = clamp(pitch, CAM_PITCH_MIN, CAM_PITCH_MAX);
+    camZoom = camZoomG = clamp(zoom || 1, 0.5, 1.9);
+    applyCamera();
+    return this.camera();
+  },
+  preset: function () { return cycleCamPreset(); },
+  resetCamera: function () { resetCameraView(); },
+  setAuto: function (on) { setCamAuto(on); },
+  difficulty: function () { return G.difficulty; },
+  setDifficulty: function (d) { if (DIFF[d]) { G.difficulty = d; persist(); refreshDiffSeg(); } return G.difficulty; },
+  faultCount: function () { return chapter.faults.length; },
+  buyUpgrade: buyUpgrade,
+  interact: rideInteraction,
+  petCat: petCat,
+  achievements: function () { return G.achievements; },
+  toggleNight: function () { document.getElementById("camNightBtn").click(); return G.nightMode; },
   quests: function () { ensureQuests(); return quests; },
   questEvent: questEvent,
   startFestival: startFestival,
@@ -5490,14 +6521,17 @@ window.StarlightPark = {
     G.coins = 100;
     G.opened = [false, false, false, false, false, false];
     G.unlocked = [true, true, false, false, false, false];
-    G.decor = { flower: 0, balloon: 0, bench: 0, lamp: 0 };
+    G.decor = { flower: 0, balloon: 0, bench: 0, lamp: 0, fountain: 0, foodstall: 0, photospot: 0, ballooncart: 0 };
     G.stars = [0, 0, 0, 0, 0, 0]; G.bestTime = [0, 0, 0, 0, 0, 0];
     G.replayCount = [0, 0, 0, 0, 0, 0]; G.completions = {};
+    G.upgrades = [0, 0, 0, 0, 0, 0]; G.achievements = {}; G.paintUsed = [];
+    G.stats = { catPets: 0, nightToggles: 0, interactions: 0, photos: 0, orbits: 0 };
     G.nightMode = false; G.selectedRide = 0;
     G.festivalDone = false; G.storySeen = false;
     quests = null; ensureQuests();
     resetPaintColors();
     applyDecorVisibility();
+    applyUpgrades();
     enterHub();
     persist();
   }
