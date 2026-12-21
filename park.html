@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>星光樂園修復社 V5｜燈亮了，人才回來</title>
+<link rel="stylesheet" href="park/park.css" />
+</head>
+<body>
+<div id="app">
+  <canvas id="gl" aria-label="樂園場景"></canvas>
+  <div id="top">
+    <div id="station" aria-live="polite"></div>
+    <div id="opsInfo" aria-live="polite"></div>
+    <div class="spacer"></div>
+    <button id="dispatchBtn" class="btn" hidden>調度</button>
+    <button id="menuBtn" class="btn">選單</button>
+  </div>
+  <div id="verbs"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="joy" aria-hidden="true"><div id="joyKnob"></div></div>
+  <div id="tools"></div>
+  <div id="opsBar"></div>
+  <div id="labels"></div>
+  <div id="sheet" role="dialog" aria-modal="true"></div>
+  <div id="loading"><div class="lt">星光樂園修復社</div><div id="loadMsg">載入中</div></div>
+  <noscript>這個遊戲需要 JavaScript。</noscript>
+</div>
+<script src="vendor/three.bundle.js"></script>
+<script src="nightshift/sim.js"></script>
+<script src="park/layout.js"></script>
+<script src="park/progress.js"></script>
+<script type="module" src="park/main.mjs"></script>
+</body>
+</html>
